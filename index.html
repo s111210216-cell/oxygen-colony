@@ -3,7 +3,6621 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>COLONY NOT INCLUDED — 太空小行星殖民模擬器 (Full Edition)</title>
+<title>COLONY NOT INCLUDED — 太空小行星殖民模擬器 (Full Editio<!DOCTYPE html>
+
+<html lang="zh-Hant">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>缺氧前哨：深空殖民 | 2D 太空生存模擬</title>
+
+<style>
+
+:root {
+
+  --bg-dark: #10131a;
+
+  --panel-bg: rgba(18, 23, 33, 0.94);
+
+  --panel-border: #33415c;
+
+  --panel-highlight: #4cc9f0;
+
+  --accent-cyan: #38bdf8;
+
+  --accent-green: #4ade80;
+
+  --accent-amber: #fbbf24;
+
+  --accent-red: #f87171;
+
+  --accent-purple: #c084fc;
+
+  --text-main: #e2e8f0;
+
+  --text-dim: #94a3b8;
+
+  --ink: #0a0c10;
+
+}
+
+
+
+* {
+
+  box-sizing: border-box;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+}
+
+
+
+html, body {
+
+  margin: 0;
+
+  padding: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  overflow: hidden;
+
+  background: var(--bg-dark);
+
+  color: var(--text-main);
+
+  font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+
+}
+
+
+
+#gameCanvas {
+
+  display: block;
+
+  width: 100vw;
+
+  height: 100vh;
+
+  cursor: default;
+
+}
+
+
+
+.hud-panel {
+
+  background: var(--panel-bg);
+
+  border: 2px solid var(--panel-border);
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  border-radius: 10px;
+
+  backdrop-filter: blur(6px);
+
+}
+
+
+
+#topBar {
+
+  position: fixed;
+
+  top: 10px;
+
+  left: 10px;
+
+  right: 10px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 8px 14px;
+
+  z-index: 20;
+
+  pointer-events: auto;
+
+  flex-wrap: wrap;
+
+}
+
+
+
+.top-group {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  flex-wrap: wrap;
+
+}
+
+
+
+.cycle-box {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  background: #0d1118;
+
+  border: 2px solid #2c384f;
+
+  border-radius: 8px;
+
+  padding: 5px 10px;
+
+}
+
+
+
+.cycle-title {
+
+  font-weight: 800;
+
+  font-size: 14px;
+
+  color: var(--accent-cyan);
+
+  letter-spacing: 0.5px;
+
+  white-space: nowrap;
+
+}
+
+
+
+.time-track {
+
+  width: 110px;
+
+  height: 12px;
+
+  background: #1e293b;
+
+  border-radius: 6px;
+
+  border: 1px solid #475569;
+
+  overflow: hidden;
+
+  position: relative;
+
+}
+
+
+
+.time-night-zone {
+
+  position: absolute;
+
+  right: 0;
+
+  top: 0;
+
+  bottom: 0;
+
+  width: 24%;
+
+  background: rgba(99, 102, 241, 0.38);
+
+  border-left: 1px dashed rgba(165, 180, 252, 0.6);
+
+}
+
+
+
+.time-fill {
+
+  height: 100%;
+
+  width: 0%;
+
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+
+  transition: width 0.1s linear;
+
+}
+
+
+
+.speed-controls {
+
+  display: flex;
+
+  gap: 4px;
+
+}
+
+
+
+.btn-icon {
+
+  background: #1b2434;
+
+  border: 1.5px solid #3c4d6b;
+
+  color: var(--text-main);
+
+  border-radius: 6px;
+
+  padding: 5px 9px;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: all 0.12s;
+
+}
+
+
+
+.btn-icon:hover {
+
+  background: #28364e;
+
+  border-color: var(--accent-cyan);
+
+}
+
+
+
+.btn-icon.active {
+
+  background: #0284c7;
+
+  border-color: #7dd3fc;
+
+  color: #fff;
+
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+
+}
+
+
+
+.stat-pill {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  background: #0e131c;
+
+  border: 1.5px solid #2b384e;
+
+  border-radius: 8px;
+
+  padding: 5px 10px;
+
+  font-size: 12.5px;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+
+}
+
+
+
+.stat-pill span.val {
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+
+
+.stat-pill.warn {
+
+  border-color: var(--accent-red);
+
+  color: #fecaca;
+
+  background: rgba(127, 29, 29, 0.45);
+
+}
+
+
+
+#resBar {
+
+  position: fixed;
+
+  top: 66px;
+
+  right: 10px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+
+  padding: 8px 12px;
+
+  z-index: 18;
+
+  min-width: 170px;
+
+  font-size: 12px;
+
+}
+
+
+
+.res-header {
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  color: var(--text-dim);
+
+  text-transform: uppercase;
+
+  letter-spacing: 1px;
+
+  margin-bottom: 3px;
+
+  border-bottom: 1px solid #293548;
+
+  padding-bottom: 3px;
+
+}
+
+
+
+.res-row {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 10px;
+
+}
+
+
+
+.res-name {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  color: #cbd5e1;
+
+}
+
+
+
+.res-dot {
+
+  width: 10px;
+
+  height: 10px;
+
+  border-radius: 3px;
+
+  border: 1.5px solid #090b10;
+
+  display: inline-block;
+
+}
+
+
+
+.res-val {
+
+  font-weight: 800;
+
+  font-variant-numeric: tabular-nums;
+
+  color: #f8fafc;
+
+}
+
+
+
+.overlay-group {
+
+  display: flex;
+
+  gap: 5px;
+
+  background: #0c1017;
+
+  padding: 3px;
+
+  border-radius: 8px;
+
+  border: 1.5px solid #2b374d;
+
+}
+
+
+
+.overlay-btn {
+
+  border: none;
+
+  background: transparent;
+
+  color: var(--text-dim);
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  padding: 5px 9px;
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition: all 0.14s;
+
+}
+
+
+
+.overlay-btn:hover {
+
+  color: #fff;
+
+  background: rgba(255, 255, 255, 0.08);
+
+}
+
+
+
+.overlay-btn.active {
+
+  background: #0ea5e9;
+
+  color: #fff;
+
+  box-shadow: 0 0 8px rgba(14, 165, 233, 0.45);
+
+}
+
+
+
+.overlay-btn[data-mode="temp"].active {
+
+  background: #ea580c;
+
+  box-shadow: 0 0 8px rgba(234, 88, 12, 0.45);
+
+}
+
+
+
+.overlay-btn[data-mode="power"].active {
+
+  background: #ca8a04;
+
+  box-shadow: 0 0 8px rgba(202, 138, 4, 0.45);
+
+}
+
+
+
+#alertsBar {
+
+  position: fixed;
+
+  top: 66px;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  z-index: 22;
+
+  max-width: 56vw;
+
+  pointer-events: none;
+
+}
+
+
+
+.alert-chip {
+
+  pointer-events: auto;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  background: rgba(153, 27, 27, 0.92);
+
+  border: 2px solid #fca5a5;
+
+  color: #fff;
+
+  padding: 6px 12px;
+
+  border-radius: 20px;
+
+  font-size: 12.5px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+
+  animation: alertPulse 1.4s infinite ease-in-out;
+
+}
+
+
+
+.alert-chip.amber {
+
+  background: rgba(146, 64, 14, 0.92);
+
+  border-color: #fde047;
+
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+
+}
+
+
+
+.alert-chip:hover {
+
+  transform: scale(1.05);
+
+}
+
+
+
+@keyframes alertPulse {
+
+  0%, 100% { filter: brightness(1); }
+
+  50% { filter: brightness(1.22); }
+
+}
+
+
+
+#questPanel {
+
+  position: fixed;
+
+  top: 66px;
+
+  left: 10px;
+
+  width: 280px;
+
+  padding: 10px 12px;
+
+  z-index: 18;
+
+  transition: all 0.2s;
+
+}
+
+
+
+#questPanel.collapsed .quest-body {
+
+  display: none;
+
+}
+
+
+
+.quest-header {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  cursor: pointer;
+
+  font-weight: 800;
+
+  font-size: 13px;
+
+  color: var(--accent-amber);
+
+}
+
+
+
+.quest-item {
+
+  margin-top: 8px;
+
+  padding: 7px 9px;
+
+  border-radius: 7px;
+
+  background: rgba(15, 23, 42, 0.72);
+
+  border: 1px solid #2b384e;
+
+  font-size: 12px;
+
+  line-height: 1.4;
+
+  transition: all 0.2s;
+
+}
+
+
+
+.quest-item.done {
+
+  border-color: #22c55e;
+
+  background: rgba(20, 83, 45, 0.35);
+
+  color: #bbf7d0;
+
+  text-decoration: line-through;
+
+  opacity: 0.78;
+
+}
+
+
+
+.quest-item .q-sub {
+
+  display: block;
+
+  font-size: 11px;
+
+  color: var(--text-dim);
+
+  margin-top: 2px;
+
+  text-decoration: none;
+
+}
+
+
+
+#dupeBar {
+
+  position: fixed;
+
+  left: 10px;
+
+  bottom: 118px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  z-index: 18;
+
+}
+
+
+
+.dupe-card {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 6px 10px;
+
+  width: 205px;
+
+  cursor: pointer;
+
+  transition: transform 0.12s, border-color 0.12s;
+
+}
+
+
+
+.dupe-card:hover {
+
+  transform: translateX(3px);
+
+  border-color: var(--accent-cyan);
+
+}
+
+
+
+.dupe-card.selected {
+
+  border-color: #fbbf24;
+
+  background: rgba(30, 41, 59, 0.96);
+
+}
+
+
+
+.dupe-avatar {
+
+  width: 28px;
+
+  height: 28px;
+
+  border-radius: 50%;
+
+  border: 2px solid #090b10;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  font-weight: 900;
+
+  font-size: 12px;
+
+  color: #090b10;
+
+  flex-shrink: 0;
+
+}
+
+
+
+.dupe-meta {
+
+  flex: 1;
+
+  min-width: 0;
+
+}
+
+
+
+.dupe-name-row {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+}
+
+
+
+.dupe-task {
+
+  font-size: 10.5px;
+
+  color: var(--accent-cyan);
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+}
+
+
+
+.mini-bars {
+
+  display: grid;
+
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 3px;
+
+  margin-top: 4px;
+
+}
+
+
+
+.mini-bar {
+
+  height: 4px;
+
+  background: #0f172a;
+
+  border-radius: 2px;
+
+  overflow: hidden;
+
+}
+
+
+
+.mini-bar > div {
+
+  height: 100%;
+
+  transition: width 0.2s;
+
+}
+
+
+
+#inspector {
+
+  position: fixed;
+
+  right: 10px;
+
+  bottom: 118px;
+
+  width: 245px;
+
+  padding: 10px 12px;
+
+  z-index: 18;
+
+  font-size: 12px;
+
+  line-height: 1.45;
+
+}
+
+
+
+.insp-title {
+
+  font-size: 13.5px;
+
+  font-weight: 800;
+
+  color: #fff;
+
+  margin-bottom: 4px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+}
+
+
+
+.insp-grid {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 4px 8px;
+
+  margin-top: 6px;
+
+  padding-top: 6px;
+
+  border-top: 1px solid #293548;
+
+  font-size: 11.5px;
+
+}
+
+
+
+#bottomBar {
+
+  position: fixed;
+
+  bottom: 10px;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  padding: 8px 12px;
+
+  z-index: 20;
+
+  max-width: calc(100vw - 20px);
+
+}
+
+
+
+.tool-tabs {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 8px;
+
+}
+
+
+
+.tab-list {
+
+  display: flex;
+
+  gap: 5px;
+
+  flex-wrap: wrap;
+
+}
+
+
+
+.tab-btn {
+
+  background: #141b28;
+
+  border: 1.5px solid #2c3a54;
+
+  color: var(--text-dim);
+
+  border-radius: 6px;
+
+  padding: 4px 10px;
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+}
+
+
+
+.tab-btn.active {
+
+  background: #1e3a5f;
+
+  border-color: var(--accent-cyan);
+
+  color: #fff;
+
+}
+
+
+
+.tool-items {
+
+  display: flex;
+
+  gap: 6px;
+
+  overflow-x: auto;
+
+  padding-bottom: 2px;
+
+}
+
+
+
+.tool-btn {
+
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  justify-content: space-between;
+
+  min-width: 112px;
+
+  padding: 7px 9px;
+
+  background: #131a26;
+
+  border: 2px solid #2e3c56;
+
+  border-radius: 8px;
+
+  color: var(--text-main);
+
+  cursor: pointer;
+
+  text-align: left;
+
+  transition: all 0.12s;
+
+}
+
+
+
+.tool-btn:hover:not(.locked) {
+
+  border-color: var(--accent-cyan);
+
+  background: #1b2638;
+
+  transform: translateY(-2px);
+
+}
+
+
+
+.tool-btn.active {
+
+  border-color: var(--accent-amber);
+
+  background: #272318;
+
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+
+}
+
+
+
+.tool-btn.locked {
+
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  border-style: dashed;
+
+}
+
+
+
+.tool-name {
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  white-space: nowrap;
+
+}
+
+
+
+.tool-cost {
+
+  font-size: 10.5px;
+
+  color: var(--text-dim);
+
+  margin-top: 3px;
+
+  white-space: nowrap;
+
+}
+
+
+
+.tool-badge {
+
+  font-size: 10px;
+
+  color: #7dd3fc;
+
+  margin-top: 2px;
+
+}
+
+
+
+#techModal {
+
+  position: fixed;
+
+  top: 50%;
+
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 420px;
+
+  max-width: 92vw;
+
+  padding: 16px 18px;
+
+  z-index: 40;
+
+  display: none;
+
+}
+
+
+
+#techModal.open {
+
+  display: block;
+
+}
+
+
+
+.tech-card {
+
+  margin-top: 10px;
+
+  padding: 10px 12px;
+
+  border-radius: 8px;
+
+  background: #0f1623;
+
+  border: 1.5px solid #33415c;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 12px;
+
+}
+
+
+
+.tech-card.unlocked {
+
+  border-color: #22c55e;
+
+  background: rgba(20, 83, 45, 0.3);
+
+}
+
+
+
+.btn-primary {
+
+  background: linear-gradient(180deg, #0284c7, #0369a1);
+
+  border: 1.5px solid #38bdf8;
+
+  color: #fff;
+
+  padding: 6px 12px;
+
+  border-radius: 7px;
+
+  font-weight: 800;
+
+  font-size: 12px;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+
+}
+
+
+
+.btn-primary:disabled {
+
+  background: #1e293b;
+
+  border-color: #475569;
+
+  color: #64748b;
+
+  cursor: not-allowed;
+
+}
+
+
+
+#toastContainer {
+
+  position: fixed;
+
+  top: 114px;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 6px;
+
+  z-index: 35;
+
+  pointer-events: none;
+
+}
+
+
+
+.toast {
+
+  background: rgba(15, 23, 42, 0.95);
+
+  border: 2px solid #4ade80;
+
+  color: #f0fdf4;
+
+  padding: 8px 16px;
+
+  border-radius: 10px;
+
+  font-size: 13px;
+
+  font-weight: 700;
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+
+  animation: toastIn 0.25s ease-out;
+
+}
+
+
+
+@keyframes toastIn {
+
+  from { opacity: 0; transform: translateY(-10px); }
+
+  to { opacity: 1; transform: translateY(0); }
+
+}
+
+
+
+.hint-bar {
+
+  font-size: 11px;
+
+  color: var(--text-dim);
+
+  white-space: nowrap;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<canvas id="gameCanvas"></canvas>
+
+
+
+<div id="topBar" class="hud-panel">
+
+  <div class="top-group">
+
+    <div class="cycle-box">
+
+      <div class="cycle-title" id="cycleText">週期 1</div>
+
+      <div class="time-track" title="白天作業區段 / 紫色為夜間休息時段">
+
+        <div class="time-night-zone"></div>
+
+        <div class="time-fill" id="timeFill"></div>
+
+      </div>
+
+      <div class="speed-controls">
+
+        <button class="btn-icon" id="spd0" title="暫停 (Space)">⏸</button>
+
+        <button class="btn-icon active" id="spd1" title="1x 速度 (1)">1x</button>
+
+        <button class="btn-icon" id="spd2" title="2x 速度 (2)">2x</button>
+
+        <button class="btn-icon" id="spd3" title="3x 速度 (3)">3x</button>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="stat-pill" id="powerPill" title="所有活躍電路總負載 / 總供電上限">
+
+      ⚡ <span class="val" id="powerText">0W / 0W</span>
+
+    </div>
+
+    <div class="stat-pill" id="o2Pill" title="基地開放空間平均氧氣濃度">
+
+      🫧 <span class="val" id="o2Text">O₂ 0g</span>
+
+    </div>
+
+    <div class="stat-pill" id="tempPill" title="基地開放空間平均溫度">
+
+      🌡️ <span class="val" id="tempText">22.0°C</span>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="top-group">
+
+    <div class="overlay-group" title="檢視模式切換 (F1~F4)">
+
+      <button class="overlay-btn active" data-mode="normal">👁️ 正常視角</button>
+
+      <button class="overlay-btn" data-mode="oxygen">🫧 氧氣熱力圖</button>
+
+      <button class="overlay-btn" data-mode="temp">🌡️ 溫度熱力圖</button>
+
+      <button class="overlay-btn" data-mode="power">⚡ 電路檢視</button>
+
+    </div>
+
+    <button class="btn-icon" id="btnTech" title="檢視與解鎖進階科技">🔬 科技樹 (<span id="rpBadge">0</span>)</button>
+
+    <button class="btn-icon" id="btnMute" title="音效開關">🔊</button>
+
+    <button class="btn-icon" id="btnReset" title="重新生成新星體基地">🔄 重來</button>
+
+  </div>
+
+</div>
+
+
+
+<div id="alertsBar"></div>
+
+<div id="toastContainer"></div>
+
+
+
+<div id="questPanel" class="hud-panel">
+
+  <div class="quest-header" id="questToggle">
+
+    <span>📋 新手生存目標清單</span>
+
+    <span id="questChevron">▾</span>
+
+  </div>
+
+  <div class="quest-body" id="questList"></div>
+
+</div>
+
+
+
+<div id="resBar" class="hud-panel">
+
+  <div class="res-header">基地庫存資源</div>
+
+  <div class="res-row"><span class="res-name"><i class="res-dot" style="background:#8d5b3e"></i>泥土</span><span class="res-val" id="resDirt">0</span></div>
+
+  <div class="res-row"><span class="res-name"><i class="res-dot" style="background:#c89d66"></i>砂岩</span><span class="res-val" id="resSand">0</span></div>
+
+  <div class="res-row"><span class="res-name"><i class="res-dot" style="background:#f59e0b"></i>銅礦</span><span class="res-val" id="resCopper">0</span></div>
+
+  <div class="res-row"><span class="res-name"><i class="res-dot" style="background:#334155"></i>煤炭</span><span class="res-val" id="resCoal">0</span></div>
+
+  <div class="res-row"><span class="res-name"><i class="res-dot" style="background:#4ade80"></i>藻類</span><span class="res-val" id="resAlgae">0</span></div>
+
+  <div class="res-row"><span class="res-name"><i class="res-dot" style="background:#f472b6"></i>食物</span><span class="res-val" id="resFood">0 份</span></div>
+
+  <div class="res-row"><span class="res-name"><i class="res-dot" style="background:#38bdf8"></i>研究點</span><span class="res-val" id="resRP">0 RP</span></div>
+
+</div>
+
+
+
+<div id="dupeBar"></div>
+
+
+
+<div id="inspector" class="hud-panel">
+
+  <div class="insp-title">
+
+    <span id="inspTitle">移動滑鼠檢視格點</span>
+
+    <span id="inspCoord" style="color:var(--text-dim);font-size:11px;">(0, 0)</span>
+
+  </div>
+
+  <div id="inspDesc" style="color:var(--text-dim);font-size:11.5px;">滾輪縮放｜右鍵拖曳或 WASD 平移｜右鍵單擊取消工具</div>
+
+  <div class="insp-grid" id="inspStats"></div>
+
+</div>
+
+
+
+<div id="bottomBar" class="hud-panel">
+
+  <div class="tool-tabs">
+
+    <div class="tab-list" id="tabList">
+
+      <button class="tab-btn active" data-tab="orders">⛏️ 指令</button>
+
+      <button class="tab-btn" data-tab="base">🧱 基礎建設</button>
+
+      <button class="tab-btn" data-tab="oxygen">🫧 維生與降溫</button>
+
+      <button class="tab-btn" data-tab="power">⚡ 電力系統</button>
+
+      <button class="tab-btn" data-tab="colony">🌱 食物與生活</button>
+
+    </div>
+
+    <div class="hint-bar" id="toolHint">左鍵點擊或框選施工｜右鍵拖曳平移鏡頭</div>
+
+  </div>
+
+  <div class="tool-items" id="toolItems"></div>
+
+</div>
+
+
+
+<div id="techModal" class="hud-panel">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+
+    <div style="font-size:16px;font-weight:900;color:var(--accent-cyan);">🔬 殖民地科技研究</div>
+
+    <button class="btn-icon" id="closeTech">✕</button>
+
+  </div>
+
+  <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">
+
+    建造「研究站」並接上電力，複製人會自動前往研究並累積研究點（RP）。目前擁有：<strong id="modalRP" style="color:#38bdf8;">0 RP</strong>
+
+  </div>
+
+  <div id="techList"></div>
+
+</div>
+
+
+
+<script>
+
+(() => {
+
+'use strict';
+
+
+
+// =========================================================================
+
+// 1. 常數與資料定義
+
+// =========================================================================
+
+const COLS = 48;
+
+const ROWS = 32;
+
+const TILE = 40;
+
+const CYCLE_DURATION = 90;
+
+
+
+const MAT = {
+
+  EMPTY: 0, DIRT: 1, SANDSTONE: 2, COPPER: 3, COAL: 4, ALGAE: 5, WATER: 6, GRANITE: 7
+
+};
+
+
+
+const MAT_INFO = {
+
+  [MAT.EMPTY]:     { name: '開放空間', solid: false, diggable: false, color: '#1b202c' },
+
+  [MAT.DIRT]:      { name: '泥土', solid: true, diggable: true, color: '#7c5338', dark: '#593925', speck: '#a47551', drop: 'dirt', amount: 100, hp: 1.1 },
+
+  [MAT.SANDSTONE]: { name: '砂岩', solid: true, diggable: true, color: '#ba8e58', dark: '#8d6639', speck: '#dfbd89', drop: 'sandstone', amount: 100, hp: 1.4 },
+
+  [MAT.COPPER]:    { name: '銅礦脈', solid: true, diggable: true, color: '#915233', dark: '#63331d', speck: '#fbbf24', drop: 'copper', amount: 100, hp: 1.8, glow: '#f59e0b' },
+
+  [MAT.COAL]:      { name: '煤炭礦', solid: true, diggable: true, color: '#343b46', dark: '#1e232b', speck: '#111318', drop: 'coal', amount: 100, hp: 1.6 },
+
+  [MAT.ALGAE]:     { name: '藻類團', solid: true, diggable: true, color: '#407c49', dark: '#295431', speck: '#86efac', drop: 'algae', amount: 100, hp: 1.0, glow: '#4ade80' },
+
+  [MAT.WATER]:     { name: '地下水池', solid: false, diggable: false, color: '#0284c7' },
+
+  [MAT.GRANITE]:   { name: '深層花崗岩', solid: true, diggable: false, color: '#272c38', dark: '#181b24', speck: '#464e62', hp: 999 }
+
+};
+
+
+
+const RES_NAMES = { dirt: '泥土', sandstone: '砂岩', copper: '銅礦', coal: '煤炭', algae: '藻類' };
+
+
+
+const BUILDINGS = {
+
+  printing_pod: {
+
+    id: 'printing_pod', name: '殖民列印艙', cat: 'special',
+
+    solid: false, gasPass: true, cost: {}, watt: 0,
+
+    desc: '殖民地核心：提供微弱照明與儲糧配給點。'
+
+  },
+
+  ladder: {
+
+    id: 'ladder', name: '梯子', cat: 'base', icon: '🪜',
+
+    solid: false, gasPass: true, climbable: true, needsFloor: false,
+
+    cost: { sandstone: 20 }, buildTime: 0.85, watt: 0,
+
+    desc: '讓複製人自由上下攀爬，不阻礙氣體流動。'
+
+  },
+
+  airflow_tile: {
+
+    id: 'airflow_tile', name: '透氣磚', cat: 'base', icon: '▦',
+
+    solid: true, gasPass: true, needsFloor: false,
+
+    cost: { copper: 25 }, buildTime: 1.1, watt: 0,
+
+    desc: '可站立的金屬格柵地板，允許氧氣上升、二氧化碳下沉流通。'
+
+  },
+
+  wire: {
+
+    id: 'wire', name: '電線', cat: 'base', icon: '〰️', isWire: 1,
+
+    cost: { copper: 10 }, buildTime: 0.4, watt: 0,
+
+    desc: '連接發電機與設備（上限 1000W，超載會跳電起火花）。'
+
+  },
+
+  heavy_wire: {
+
+    id: 'heavy_wire', name: '高壓電線', cat: 'base', icon: '⚡', isWire: 2,
+
+    tech: 'heavy_wire',
+
+    cost: { copper: 25 }, buildTime: 0.65, watt: 0,
+
+    desc: '強化型高壓電纜（單一電路負載上限提升至 2500W）。'
+
+  },
+
+  diffuser: {
+
+    id: 'diffuser', name: '藻類製氧機', cat: 'oxygen', icon: '🫧',
+
+    solid: false, gasPass: true, electrical: true, needsFloor: true,
+
+    cost: { copper: 60 }, buildTime: 1.9, watt: -120, heat: 1.35,
+
+    desc: '消耗 120W 電力與藻類，持續製造大量氧氣並散發微熱。'
+
+  },
+
+  skimmer: {
+
+    id: 'skimmer', name: '碳撇除器', cat: 'oxygen', icon: '🌪️',
+
+    solid: false, gasPass: true, electrical: true, needsFloor: true,
+
+    cost: { copper: 80 }, buildTime: 2.1, watt: -120, heat: 0.6,
+
+    desc: '消耗 120W 電力，強力吸收底部堆積的二氧化碳。建議放於基地最底層。'
+
+  },
+
+  cooler: {
+
+    id: 'cooler', name: '冷卻風扇', cat: 'oxygen', icon: '❄️',
+
+    tech: 'cooler',
+
+    solid: false, gasPass: true, electrical: true, needsFloor: true,
+
+    cost: { copper: 90 }, buildTime: 2.1, watt: -240, heat: -6.5,
+
+    desc: '消耗 240W 電力，強力降低周圍空間溫度，保護農田免於過熱枯死。'
+
+  },
+
+  manual_gen: {
+
+    id: 'manual_gen', name: '人力發電機', cat: 'power', icon: '🏃',
+
+    solid: false, gasPass: true, electrical: true, generator: true, needsFloor: true,
+
+    cost: { copper: 50 }, buildTime: 1.7, watt: 400, heat: 0.9, maxCharge: 4200,
+
+    desc: '複製人跑步產生 400W 電力（內建飛輪蓄電緩衝），無需燃料但佔用人力。'
+
+  },
+
+  coal_gen: {
+
+    id: 'coal_gen', name: '煤炭發電機', cat: 'power', icon: '🔥',
+
+    solid: false, gasPass: true, electrical: true, generator: true, needsFloor: true,
+
+    cost: { copper: 100 }, buildTime: 2.4, watt: 600, heat: 5.2,
+
+    desc: '自動燃燒煤炭提供穩定 600W 高電力，但會排放大量二氧化碳與高溫！'
+
+  },
+
+  farm_tile: {
+
+    id: 'farm_tile', name: '簡易農田磚', cat: 'colony', icon: '🌱',
+
+    solid: true, gasPass: true, isFarm: true, needsFloor: false,
+
+    cost: { dirt: 40 }, buildTime: 1.3, watt: 0,
+
+    desc: '種植米虱草（適宜 15°C~30°C 且需氧氣），成熟後收穫食物。過熱會停長甚至枯死。'
+
+  },
+
+  cot: {
+
+    id: 'cot', name: '小床鋪', cat: 'colony', icon: '🛏️',
+
+    solid: false, gasPass: true, isBed: true, needsFloor: true,
+
+    cost: { sandstone: 40 }, buildTime: 1.5, watt: 0,
+
+    desc: '讓複製人夜間安心睡眠，快速恢復體力並大幅降低壓力值。'
+
+  },
+
+  research: {
+
+    id: 'research', name: '研究站', cat: 'colony', icon: '🔬',
+
+    solid: false, gasPass: true, electrical: true, needsFloor: true,
+
+    cost: { copper: 75 }, buildTime: 2.2, watt: -120, heat: 1.1,
+
+    desc: '消耗 120W 電力，複製人操作可產出研究點（RP）解鎖冷卻風扇與高壓電線。'
+
+  }
+
+};
+
+
+
+const TECHS = {
+
+  cooler: {
+
+    id: 'cooler', name: '熱力散熱技術（冷卻風扇）', cost: 25,
+
+    desc: '解鎖「冷卻風扇」：消耗 240W 電力主動替發電機與農田周邊降溫。'
+
+  },
+
+  heavy_wire: {
+
+    id: 'heavy_wire', name: '高壓配電工程（高壓電線）', cost: 35,
+
+    desc: '解鎖「高壓電線」：將單一電路的過載上限由 1000W 提升至 2500W。'
+
+  }
+
+};
+
+
+
+const ORDERS = [
+
+  { id: 'select', icon: '🖱️', name: '選取 / 檢視', costText: '預設模式', badge: '點擊複製人或建築', hint: '左鍵選取複製人檢視狀態｜右鍵拖曳平移鏡頭' },
+
+  { id: 'dig', icon: '⛏️', name: '挖掘指令', costText: '拖曳框選', badge: '開採礦物與空間', hint: '左鍵點擊或框選泥土、砂岩、銅礦、藻類與煤炭進行挖掘' },
+
+  { id: 'cancel', icon: '❌', name: '取消 / 拆除', costText: '返還資源', badge: '移除藍圖或建築', hint: '左鍵點擊或框選取消指令，或拆除現有建築與電線（全額返還材料）' }
+
+];
+
+
+
+// =========================================================================
+
+// 2. 合成音效引擎
+
+// =========================================================================
+
+class SoundEngine {
+
+  constructor() { this.ctx = null; this.muted = false; }
+
+  init() {
+
+    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    }
+
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+
+  }
+
+  play(type) {
+
+    if (this.muted) return;
+
+    this.init();
+
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+
+    const osc = this.ctx.createOscillator();
+
+    const gain = this.ctx.createGain();
+
+    osc.connect(gain);
+
+    gain.connect(this.ctx.destination);
+
+    if (type === 'click') {
+
+      osc.type = 'triangle';
+
+      osc.frequency.setValueAtTime(520, now);
+
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.05);
+
+      gain.gain.setValueAtTime(0.06, now);
+
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+      osc.start(now); osc.stop(now + 0.065);
+
+    } else if (type === 'dig') {
+
+      osc.type = 'square';
+
+      osc.frequency.setValueAtTime(170, now);
+
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+
+      gain.gain.setValueAtTime(0.045, now);
+
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+      osc.start(now); osc.stop(now + 0.11);
+
+    } else if (type === 'build') {
+
+      osc.type = 'sine';
+
+      osc.frequency.setValueAtTime(360, now);
+
+      osc.frequency.setValueAtTime(540, now + 0.06);
+
+      gain.gain.setValueAtTime(0.075, now);
+
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+      osc.start(now); osc.stop(now + 0.17);
+
+    } else if (type === 'quest') {
+
+      osc.type = 'triangle';
+
+      osc.frequency.setValueAtTime(523, now);
+
+      osc.frequency.setValueAtTime(659, now + 0.09);
+
+      osc.frequency.setValueAtTime(784, now + 0.18);
+
+      gain.gain.setValueAtTime(0.09, now);
+
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+      osc.start(now); osc.stop(now + 0.4);
+
+    } else if (type === 'warn') {
+
+      osc.type = 'sawtooth';
+
+      osc.frequency.setValueAtTime(240, now);
+
+      osc.frequency.setValueAtTime(190, now + 0.1);
+
+      gain.gain.setValueAtTime(0.04, now);
+
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.start(now); osc.stop(now + 0.23);
+
+    }
+
+  }
+
+}
+
+const sfx = new SoundEngine();
+
+
+
+// =========================================================================
+
+// 3. 遊戲狀態與世界生成
+
+// =========================================================================
+
+const canvas = document.getElementById('gameCanvas');
+
+const ctx = canvas.getContext('2d');
+
+
+
+let grid = [];
+
+let dupes = [];
+
+let particles = [];
+
+let circuits = [];
+
+let alerts = [];
+
+let unlockedTech = {};
+
+let res = {};
+
+let stats = {};
+
+let quests = [];
+
+
+
+let simTime = 0;
+
+let cycle = 1;
+
+let gameSpeed = 1;
+
+let overlayMode = 'normal';
+
+let currentTab = 'orders';
+
+let currentTool = 'select';
+
+let selectedDupeId = null;
+
+let hoverTile = { x: 24, y: 15 };
+
+let simAccum = 0;
+
+let uiAccum = 0;
+
+let renderTime = 0;
+
+let lastAlertSound = 0;
+
+
+
+const cam = { x: 24 * TILE, y: 15 * TILE, zoom: 1.05, targetX: null, targetY: null };
+
+
+
+const input = {
+
+  panning: false, panMoved: false,
+
+  panStartX: 0, panStartY: 0, camStartX: 0, camStartY: 0,
+
+  dragging: false, dragStartTile: null, dragCurTile: null,
+
+  mouseX: 0, mouseY: 0, keys: {}
+
+};
+
+
+
+function hash2D(x, y) {
+
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+
+  return n - Math.floor(n);
+
+}
+
+
+
+function inBounds(x, y) {
+
+  return x >= 0 && x < COLS && y >= 0 && y < ROWS;
+
+}
+
+
+
+function clamp(v, lo, hi) {
+
+  return v < lo ? lo : v > hi ? hi : v;
+
+}
+
+
+
+function createCell(x, y, mat) {
+
+  return {
+
+    x, y, mat,
+
+    o2: mat === MAT.EMPTY ? 1050 : 0,
+
+    co2: mat === MAT.EMPTY ? 40 : 0,
+
+    temp: 22.0,
+
+    wire: 0,
+
+    wireBlueprint: 0,
+
+    wireProgress: 0,
+
+    building: null,
+
+    blueprint: null,
+
+    digMark: false,
+
+    digProgress: 0,
+
+    circuitId: -1,
+
+    seed: hash2D(x, y)
+
+  };
+
+}
+
+
+
+function showToast(msg, borderColor = '#4ade80') {
+
+  const box = document.getElementById('toastContainer');
+
+  const el = document.createElement('div');
+
+  el.className = 'toast';
+
+  el.style.borderColor = borderColor;
+
+  el.textContent = msg;
+
+  box.appendChild(el);
+
+  setTimeout(() => {
+
+    el.style.transition = 'opacity 0.35s, transform 0.35s';
+
+    el.style.opacity = '0';
+
+    el.style.transform = 'translateY(-8px)';
+
+    setTimeout(() => el.remove(), 380);
+
+  }, 3800);
+
+}
+
+
+
+function spawnParticle(wx, wy, vx, vy, color, size, life, text = null) {
+
+  if (particles.length > 260) return;
+
+  particles.push({ x: wx, y: wy, vx, vy, color, size, life, maxLife: life, text });
+
+}
+
+
+
+function initWorld() {
+
+  grid = [];
+
+  particles = [];
+
+  circuits = [];
+
+  alerts = [];
+
+  unlockedTech = {};
+
+  simTime = 0;
+
+  cycle = 1;
+
+  gameSpeed = 1;
+
+  selectedDupeId = null;
+
+
+
+  res = { dirt: 400, sandstone: 350, copper: 220, coal: 120, algae: 180, food: 12, rp: 0 };
+
+  stats = { dugCopper: 0, dugAlgae: 0, avgO2: 1000, avgTemp: 22, totalDemand: 0, totalSupply: 0, anyOverload: false };
+
+
+
+  quests = [
+
+    {
+
+      id: 'q1', done: false,
+
+      title: '1. 挖掘銅礦與藻類',
+
+      sub: '使用「挖掘指令」開採基地旁的橘金銅礦與翠綠藻類',
+
+      tip: '太棒了！銅礦是建造發電與維生機器的核心，藻類則是初期製氧的關鍵原料。'
+
+    },
+
+    {
+
+      id: 'q2', done: false,
+
+      title: '2. 建造發電機、製氧機並接通電線',
+
+      sub: '建造人力發電機＋藻類製氧機，並用電線連過兩座設備',
+
+      tip: '製氧機開始運作了！氧氣較輕會往上方擴散，切換「氧氣熱力圖」可清楚觀察氣流。'
+
+    },
+
+    {
+
+      id: 'q3', done: false,
+
+      title: '3. 建造簡易農田磚與小床鋪',
+
+      sub: '種植米虱草確保糧食，並放置床鋪恢復體力與降壓',
+
+      tip: '食物與睡眠是長期生存的基礎！注意米虱草適宜 15°C~30°C，遠離發熱機器以免枯死。'
+
+    },
+
+    {
+
+      id: 'q4', done: false,
+
+      title: '4. 鋪設透氣磚或建造碳撇除器',
+
+      sub: '鋪設至少 2 格「透氣磚」或建造「碳撇除器」處理底部二氧化碳',
+
+      tip: '二氧化碳較重會往基地底部堆積！透氣磚搭配底層碳撇除器能徹底解決底部缺氧問題。'
+
+    },
+
+    {
+
+      id: 'q5', done: false,
+
+      title: '5. 研究解鎖進階科技',
+
+      sub: '建造「研究站」通電，解鎖冷卻風扇或高壓電線',
+
+      tip: '科技解鎖完成！你現在擁有冷卻降溫或高壓供電能力，可以安心擴建煤炭發電廠了。'
+
+    }
+
+  ];
+
+
+
+  for (let y = 0; y < ROWS; y++) {
+
+    const row = [];
+
+    for (let x = 0; x < COLS; x++) {
+
+      let mat = MAT.SANDSTONE;
+
+      const r = hash2D(x * 1.3 + 7, y * 1.7 + 11);
+
+      if (x <= 1 || x >= COLS - 2 || y <= 1 || y >= ROWS - 2) {
+
+        mat = MAT.GRANITE;
+
+      } else {
+
+        const n1 = Math.sin(x * 0.28) * Math.cos(y * 0.31) + r * 0.55;
+
+        const n2 = Math.cos(x * 0.35 + 2.1) * Math.sin(y * 0.25 + 1.3) + r * 0.4;
+
+        if (n1 > 0.72) mat = MAT.DIRT;
+
+        else if (n2 > 0.78) mat = MAT.COPPER;
+
+        else if (n1 < -0.58) mat = MAT.ALGAE;
+
+        else if (n2 < -0.62 && y > 13) mat = MAT.COAL;
+
+        else if (r > 0.86 && (y > 25 || y < 5)) mat = MAT.GRANITE;
+
+      }
+
+      const cell = createCell(x, y, mat);
+
+      cell.temp = 17 + (y / ROWS) * 14 + (r - 0.5) * 3;
+
+      row.push(cell);
+
+    }
+
+    grid.push(row);
+
+  }
+
+
+
+  const paintCluster = (cx, cy, rx, ry, mat, tempOverride = null) => {
+
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+
+        if (!inBounds(x, y) || x <= 1 || x >= COLS - 2 || y <= 1 || y >= ROWS - 2) continue;
+
+        const dx = (x - cx) / rx, dy = (y - cy) / ry;
+
+        if (dx * dx + dy * dy <= 1.0 + (hash2D(x, y) - 0.5) * 0.45) {
+
+          grid[y][x].mat = mat;
+
+          grid[y][x].o2 = 0;
+
+          grid[y][x].co2 = 0;
+
+          if (tempOverride !== null) grid[y][x].temp = tempOverride;
+
+        }
+
+      }
+
+    }
+
+  };
+
+
+
+  paintCluster(16, 15, 2.5, 2.0, MAT.COPPER, 22);
+
+  paintCluster(31, 15, 2.5, 2.0, MAT.ALGAE, 21);
+
+  paintCluster(18, 20, 2.8, 2.0, MAT.DIRT, 22);
+
+  paintCluster(29, 21, 2.6, 1.8, MAT.COAL, 26);
+
+  paintCluster(24, 9, 2.5, 1.8, MAT.COPPER, 20);
+
+  paintCluster(14, 10, 2.4, 1.8, MAT.ALGAE, 19);
+
+  paintCluster(34, 19, 3.0, 2.2, MAT.COAL, 31);
+
+  paintCluster(12, 23, 3.0, 2.2, MAT.COPPER, 28);
+
+  paintCluster(33, 24, 3.2, 1.8, MAT.WATER, 18);
+
+  paintCluster(13, 18, 2.4, 1.5, MAT.WATER, 19);
+
+  paintCluster(8, 8, 3.5, 2.5, MAT.SANDSTONE, 12);
+
+  paintCluster(39, 26, 4.0, 2.5, MAT.COAL, 39);
+
+
+
+  // 初始基地洞室
+
+  for (let y = 12; y <= 16; y++) {
+
+    for (let x = 19; x <= 28; x++) {
+
+      const c = grid[y][x];
+
+      c.mat = MAT.EMPTY;
+
+      c.o2 = 1150;
+
+      c.co2 = (y === 16) ? 140 : 25;
+
+      c.temp = 21.5;
+
+    }
+
+  }
+
+  for (let x = 18; x <= 29; x++) {
+
+    grid[17][x].mat = MAT.SANDSTONE;
+
+    grid[17][x].o2 = 0;
+
+    grid[17][x].co2 = 0;
+
+    grid[17][x].temp = 21.5;
+
+  }
+
+  // 左下二氧化碳示範凹槽
+
+  for (let x = 20; x <= 22; x++) {
+
+    grid[18][x].mat = MAT.EMPTY;
+
+    grid[18][x].o2 = 450;
+
+    grid[18][x].co2 = 420;
+
+    grid[18][x].temp = 21.5;
+
+  }
+
+
+
+  grid[16][23].building = {
+
+    id: 'printing_pod', powered: true, active: true, charge: 0, growth: 0, health: 100
+
+  };
+
+
+
+  dupes = [
+
+    createDupe(1, '米普', '#38bdf8', '#f59e0b', 'spiky', 22, 16),
+
+    createDupe(2, '妮絲', '#f472b6', '#a855f7', 'bob', 24, 16),
+
+    createDupe(3, '奧托', '#fbbf24', '#10b981', 'tuft', 26, 16)
+
+  ];
+
+
+
+  cam.x = 23.8 * TILE;
+
+  cam.y = 15.2 * TILE;
+
+  cam.zoom = 1.08;
+
+  cam.targetX = null;
+
+  cam.targetY = null;
+
+
+
+  recomputePowerGrids();
+
+  renderToolBar();
+
+  renderQuestList();
+
+  renderDupeBar();
+
+  updateSpeedButtons();
+
+  updateUI();
+
+}
+
+
+
+function createDupe(id, name, suitColor, hairColor, hairStyle, x, y) {
+
+  return {
+
+    id, name, suitColor, hairColor, hairStyle,
+
+    x: x + 0.5, y: y + 0.5,
+
+    gx: x, gy: y,
+
+    facing: 1,
+
+    stamina: 88 + Math.random() * 10,
+
+    fullness: 82 + Math.random() * 14,
+
+    stress: 5 + Math.random() * 6,
+
+    breath: 100,
+
+    task: null,
+
+    path: [],
+
+    animTime: Math.random() * 10,
+
+    bubble: null,
+
+    idleTimer: 0,
+
+    repathCooldown: 0
+
+  };
+
+}
+
+
+
+// =========================================================================
+
+// 4. 物理、氣體、熱力學、電力與建築模擬
+
+// =========================================================================
+
+function isSolid(x, y) {
+
+  if (!inBounds(x, y)) return true;
+
+  const c = grid[y][x];
+
+  if (MAT_INFO[c.mat].solid) return true;
+
+  if (c.building && BUILDINGS[c.building.id].solid) return true;
+
+  return false;
+
+}
+
+
+
+function isGasPassable(x, y) {
+
+  if (!inBounds(x, y)) return false;
+
+  const c = grid[y][x];
+
+  if (MAT_INFO[c.mat].solid || c.mat === MAT.WATER) return false;
+
+  if (c.building && !BUILDINGS[c.building.id].gasPass) return false;
+
+  return true;
+
+}
+
+
+
+function isPassableForDupe(x, y) {
+
+  return inBounds(x, y) && !isSolid(x, y);
+
+}
+
+
+
+function isClimbable(x, y) {
+
+  if (!inBounds(x, y)) return false;
+
+  const b = grid[y][x].building;
+
+  return !!(b && BUILDINGS[b.id].climbable);
+
+}
+
+
+
+function isStandable(x, y) {
+
+  if (!isPassableForDupe(x, y)) return false;
+
+  if (isClimbable(x, y)) return true;
+
+  if (inBounds(x, y + 1)) {
+
+    if (isSolid(x, y + 1)) return true;
+
+    if (isClimbable(x, y + 1)) return true;
+
+    if (grid[y + 1][x].mat === MAT.WATER && isSolid(x, y + 2)) return true;
+
+  }
+
+  return false;
+
+}
+
+
+
+function stepGasAndWater(dt) {
+
+  // 1. 水體重力微調
+
+  for (let y = ROWS - 2; y >= 1; y--) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      if (grid[y][x].mat === MAT.WATER) {
+
+        if (grid[y + 1][x].mat === MAT.EMPTY && !grid[y + 1][x].building) {
+
+          grid[y + 1][x].mat = MAT.WATER;
+
+          grid[y + 1][x].o2 = 0; grid[y + 1][x].co2 = 0;
+
+          grid[y][x].mat = MAT.EMPTY; grid[y][x].o2 = 300;
+
+        } else {
+
+          const dir = Math.random() < 0.5 ? -1 : 1;
+
+          if (inBounds(x + dir, y + 1) && grid[y + 1][x + dir].mat === MAT.EMPTY && !grid[y + 1][x + dir].building) {
+
+            grid[y + 1][x + dir].mat = MAT.WATER;
+
+            grid[y + 1][x + dir].o2 = 0; grid[y + 1][x + dir].co2 = 0;
+
+            grid[y][x].mat = MAT.EMPTY; grid[y][x].o2 = 250;
+
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+
+
+  // 2. 氣體擴散與浮力分層（O2 輕往上升、CO2 重往下沉）
+
+  const dO2 = new Float32Array(COLS * ROWS);
+
+  const dCO2 = new Float32Array(COLS * ROWS);
+
+  const rateH = Math.min(0.24, dt * 1.45);
+
+  const rateV = Math.min(0.26, dt * 1.55);
+
+
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      if (!isGasPassable(x, y)) continue;
+
+      const a = grid[y][x];
+
+      const idxA = y * COLS + x;
+
+
+
+      if (isGasPassable(x + 1, y)) {
+
+        const b = grid[y][x + 1];
+
+        const idxB = y * COLS + (x + 1);
+
+        const fO2 = (a.o2 - b.o2) * rateH;
+
+        const fCO2 = (a.co2 - b.co2) * rateH;
+
+        dO2[idxA] -= fO2; dO2[idxB] += fO2;
+
+        dCO2[idxA] -= fCO2; dCO2[idxB] += fCO2;
+
+      }
+
+
+
+      if (isGasPassable(x, y + 1)) {
+
+        const b = grid[y + 1][x];
+
+        const idxB = (y + 1) * COLS + x;
+
+
+
+        const o2Bias = 75;
+
+        let fO2 = ((b.o2 + o2Bias) - a.o2) * rateV * 0.55;
+
+        fO2 = fO2 > 0 ? Math.min(fO2, b.o2 * 0.35) : Math.max(fO2, -a.o2 * 0.35);
+
+        dO2[idxB] -= fO2; dO2[idxA] += fO2;
+
+
+
+        const co2Bias = 110;
+
+        let fCO2 = ((a.co2 + co2Bias) - b.co2) * rateV * 0.65;
+
+        fCO2 = fCO2 > 0 ? Math.min(fCO2, a.co2 * 0.42) : Math.max(fCO2, -b.co2 * 0.25);
+
+        dCO2[idxA] -= fCO2; dCO2[idxB] += fCO2;
+
+
+
+        if (a.co2 > 20 && b.o2 > 20) {
+
+          const swap = Math.min(a.co2, b.o2) * Math.min(0.28, dt * 1.4);
+
+          dCO2[idxA] -= swap; dCO2[idxB] += swap;
+
+          dO2[idxB] -= swap; dO2[idxA] += swap;
+
+        }
+
+      }
+
+    }
+
+  }
+
+
+
+  let o2Sum = 0, tempSum = 0, openCount = 0;
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      const c = grid[y][x];
+
+      if (!isGasPassable(x, y)) continue;
+
+      const idx = y * COLS + x;
+
+      c.o2 = clamp(c.o2 + dO2[idx], 0, 2600);
+
+      c.co2 = clamp(c.co2 + dCO2[idx], 0, 2600);
+
+      if (c.mat === MAT.EMPTY) {
+
+        o2Sum += c.o2;
+
+        tempSum += c.temp;
+
+        openCount++;
+
+      }
+
+    }
+
+  }
+
+
+
+  if (openCount > 0) {
+
+    stats.avgO2 = o2Sum / openCount;
+
+    stats.avgTemp = tempSum / openCount;
+
+  }
+
+}
+
+
+
+function stepTemperature(dt) {
+
+  const dT = new Float32Array(COLS * ROWS);
+
+  const kAir = Math.min(0.18, dt * 0.55);
+
+  const kSolid = Math.min(0.06, dt * 0.16);
+
+
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      const a = grid[y][x];
+
+      const idxA = y * COLS + x;
+
+      const aAir = (a.mat === MAT.EMPTY);
+
+
+
+      const neighbors = [[x + 1, y], [x, y + 1]];
+
+      for (const [nx, ny] of neighbors) {
+
+        const b = grid[ny][nx];
+
+        const idxB = ny * COLS + nx;
+
+        const rate = (aAir && b.mat === MAT.EMPTY) ? kAir : kSolid;
+
+        const flow = (a.temp - b.temp) * rate;
+
+        dT[idxA] -= flow;
+
+        dT[idxB] += flow;
+
+      }
+
+    }
+
+  }
+
+
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      grid[y][x].temp = clamp(grid[y][x].temp + dT[y * COLS + x], 0, 85);
+
+    }
+
+  }
+
+}
+
+
+
+function recomputePowerGrids() {
+
+  circuits = [];
+
+  const visited = new Uint8Array(COLS * ROWS);
+
+
+
+  for (let y = 0; y < ROWS; y++) {
+
+    for (let x = 0; x < COLS; x++) {
+
+      grid[y][x].circuitId = -1;
+
+      const b = grid[y][x].building;
+
+      if (b && BUILDINGS[b.id].electrical) {
+
+        b.powered = false;
+
+        b.overloaded = false;
+
+      }
+
+    }
+
+  }
+
+
+
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  let totalSupply = 0, totalDemand = 0, anyOverload = false;
+
+
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      const idx = y * COLS + x;
+
+      if (visited[idx]) continue;
+
+      const c = grid[y][x];
+
+      const hasElec = c.wire > 0 || (c.building && BUILDINGS[c.building.id].electrical);
+
+      if (!hasElec) continue;
+
+
+
+      const cid = circuits.length;
+
+      const q = [[x, y]];
+
+      visited[idx] = 1;
+
+      const cells = [];
+
+      const generators = [];
+
+      const consumers = [];
+
+      let hasNormalWire = false;
+
+      let hasHeavyWire = false;
+
+
+
+      while (q.length) {
+
+        const [cx, cy] = q.shift();
+
+        const cell = grid[cy][cx];
+
+        cell.circuitId = cid;
+
+        cells.push(cell);
+
+        if (cell.wire === 1) hasNormalWire = true;
+
+        if (cell.wire === 2) hasHeavyWire = true;
+
+
+
+        if (cell.building && BUILDINGS[cell.building.id].electrical) {
+
+          const def = BUILDINGS[cell.building.id];
+
+          if (def.generator) generators.push(cell);
+
+          else consumers.push(cell);
+
+        }
+
+
+
+        for (const [dx, dy] of dirs) {
+
+          const nx = cx + dx, ny = cy + dy;
+
+          if (!inBounds(nx, ny)) continue;
+
+          const nIdx = ny * COLS + nx;
+
+          if (visited[nIdx]) continue;
+
+          const nc = grid[ny][nx];
+
+          const connected = (cell.wire > 0 && (nc.wire > 0 || (nc.building && BUILDINGS[nc.building.id].electrical && nc.wire > 0)))
+
+            || (cell.wire > 0 && nc.wire > 0);
+
+          if (connected) {
+
+            visited[nIdx] = 1;
+
+            q.push([nx, ny]);
+
+          }
+
+        }
+
+      }
+
+
+
+      const maxWatt = hasNormalWire ? 1000 : (hasHeavyWire ? 2500 : 1000);
+
+      let supply = 0;
+
+      let demand = 0;
+
+
+
+      for (const gc of generators) {
+
+        const b = gc.building;
+
+        const def = BUILDINGS[b.id];
+
+        if (b.id === 'manual_gen') {
+
+          b.active = b.charge > 5;
+
+          if (b.active) supply += def.watt;
+
+        } else if (b.id === 'coal_gen') {
+
+          b.active = res.coal >= 0.5;
+
+          if (b.active) supply += def.watt;
+
+        }
+
+      }
+
+
+
+      for (const cc of consumers) {
+
+        demand += Math.abs(BUILDINGS[cc.building.id].watt);
+
+      }
+
+
+
+      const overloaded = demand > maxWatt && supply > 0;
+
+      if (overloaded) anyOverload = true;
+
+
+
+      let remSupply = overloaded ? 0 : supply;
+
+      for (const cc of consumers) {
+
+        const need = Math.abs(BUILDINGS[cc.building.id].watt);
+
+        if (overloaded) {
+
+          cc.building.overloaded = true;
+
+          cc.building.powered = false;
+
+        } else if (remSupply >= need) {
+
+          cc.building.powered = true;
+
+          remSupply -= need;
+
+        } else {
+
+          cc.building.powered = false;
+
+        }
+
+      }
+
+
+
+      totalSupply += supply;
+
+      totalDemand += demand;
+
+      circuits.push({ id: cid, cells, generators, consumers, supply, demand, maxWatt, overloaded });
+
+    }
+
+  }
+
+
+
+  stats.totalSupply = totalSupply;
+
+  stats.totalDemand = totalDemand;
+
+  stats.anyOverload = anyOverload;
+
+}
+
+
+
+function stepBuildings(dt) {
+
+  recomputePowerGrids();
+
+
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      const c = grid[y][x];
+
+      const b = c.building;
+
+      if (!b) continue;
+
+      const def = BUILDINGS[b.id];
+
+
+
+      if (b.overloaded && Math.random() < dt * 2.5) {
+
+        spawnParticle((x + 0.5) * TILE, (y + 0.5) * TILE, (Math.random() - 0.5) * 45, -25 - Math.random() * 25, '#fbbf24', 3, 0.45);
+
+      }
+
+
+
+      if (b.id === 'diffuser') {
+
+        b.active = false;
+
+        if (b.powered && res.algae > 0.2) {
+
+          if (c.o2 < 2100) {
+
+            b.active = true;
+
+            res.algae = Math.max(0, res.algae - dt * 0.9);
+
+            c.o2 = Math.min(2400, c.o2 + dt * 260);
+
+            c.temp = Math.min(75, c.temp + def.heat * dt * 0.4);
+
+            if (Math.random() < dt * 3) {
+
+              spawnParticle((x + 0.5) * TILE, (y + 0.25) * TILE, (Math.random() - 0.5) * 14, -22, '#7dd3fc', 3.5, 0.9);
+
+            }
+
+          }
+
+        }
+
+      } else if (b.id === 'skimmer') {
+
+        b.active = false;
+
+        if (b.powered) {
+
+          let sucked = 0;
+
+          for (let dy = -1; dy <= 1; dy++) {
+
+            for (let dx = -1; dx <= 1; dx++) {
+
+              if (!inBounds(x + dx, y + dy)) continue;
+
+              const nc = grid[y + dy][x + dx];
+
+              if (nc.co2 > 5) {
+
+                const take = Math.min(nc.co2, dt * 85);
+
+                nc.co2 -= take;
+
+                sucked += take;
+
+              }
+
+            }
+
+          }
+
+          if (sucked > 0.5) {
+
+            b.active = true;
+
+            c.temp = Math.min(75, c.temp + def.heat * dt * 0.35);
+
+            if (Math.random() < dt * 2.5) {
+
+              spawnParticle((x + 0.5) * TILE, (y + 0.5) * TILE, (Math.random() - 0.5) * 20, -15, '#c084fc', 3, 0.7);
+
+            }
+
+          }
+
+        }
+
+      } else if (b.id === 'cooler') {
+
+        b.active = b.powered;
+
+        if (b.powered) {
+
+          for (let dy = -2; dy <= 2; dy++) {
+
+            for (let dx = -2; dx <= 2; dx++) {
+
+              if (!inBounds(x + dx, y + dy)) continue;
+
+              const dist = Math.hypot(dx, dy);
+
+              if (dist <= 2.3) {
+
+                const nc = grid[y + dy][x + dx];
+
+                const factor = 1 / (1 + dist * 0.75);
+
+                nc.temp = Math.max(8, nc.temp + def.heat * dt * 0.25 * factor);
+
+              }
+
+            }
+
+          }
+
+          if (Math.random() < dt * 3.5) {
+
+            spawnParticle((x + 0.5) * TILE, (y + 0.5) * TILE, (Math.random() - 0.5) * 26, -10 + Math.random() * 16, '#bae6fd', 3, 0.8);
+
+          }
+
+        }
+
+      } else if (b.id === 'manual_gen') {
+
+        const cir = circuits[c.circuitId];
+
+        const draining = cir && cir.demand > 0 && !cir.overloaded;
+
+        if (b.charge > 0) {
+
+          const drainRate = draining ? 130 : 12;
+
+          b.charge = Math.max(0, b.charge - drainRate * dt);
+
+        }
+
+        if (b.active) {
+
+          c.temp = Math.min(75, c.temp + def.heat * dt * 0.25);
+
+        }
+
+      } else if (b.id === 'coal_gen') {
+
+        const cir = circuits[c.circuitId];
+
+        const needed = cir && cir.demand > 0 && !cir.overloaded;
+
+        if (res.coal >= 0.5 && needed) {
+
+          b.active = true;
+
+          res.coal = Math.max(0, res.coal - dt * 0.75);
+
+          c.co2 = Math.min(2500, c.co2 + dt * 115);
+
+          c.temp = Math.min(82, c.temp + def.heat * dt * 0.45);
+
+          if (Math.random() < dt * 3.5) {
+
+            spawnParticle((x + 0.5) * TILE, (y + 0.15) * TILE, (Math.random() - 0.5) * 12, -24, '#94a3b8', 4, 1.1);
+
+            spawnParticle((x + 0.5) * TILE, (y + 0.55) * TILE, (Math.random() - 0.5) * 16, -12, '#fb923c', 2.5, 0.5);
+
+          }
+
+        } else {
+
+          b.active = false;
+
+        }
+
+      } else if (b.id === 'farm_tile') {
+
+        const above = inBounds(x, y - 1) ? grid[y - 1][x] : null;
+
+        if (!above || isSolid(x, y - 1) || above.mat === MAT.WATER) {
+
+          b.cropStatus = '上方受阻';
+
+          b.overheat = false;
+
+        } else {
+
+          const t = above.temp;
+
+          if (t > 32) {
+
+            b.cropStatus = '過熱停長';
+
+            b.overheat = true;
+
+            if (t > 36) b.growth = Math.max(0, b.growth - dt * 4);
+
+          } else if (t < 13) {
+
+            b.cropStatus = '過冷停長';
+
+            b.overheat = false;
+
+          } else if (above.o2 < 180) {
+
+            b.cropStatus = '缺乏氧氣';
+
+            b.overheat = false;
+
+          } else {
+
+            b.overheat = false;
+
+            if (b.growth < 100) {
+
+              b.growth = Math.min(100, b.growth + dt * 2.9);
+
+              b.cropStatus = `生長中 ${Math.floor(b.growth)}%`;
+
+            } else {
+
+              b.cropStatus = '成熟可採收';
+
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+}
+
+
+
+// =========================================================================
+
+// 5. 防卡死平台 BFS 尋路與複製人 AI
+
+// =========================================================================
+
+function getNeighborsForDupe(x, y) {
+
+  const resList = [];
+
+  const onLadder = isClimbable(x, y);
+
+
+
+  for (const dx of [-1, 1]) {
+
+    const nx = x + dx;
+
+    if (!inBounds(nx, y)) continue;
+
+
+
+    if (isStandable(nx, y)) {
+
+      resList.push([nx, y]);
+
+    }
+
+    if (isPassableForDupe(x, y - 1) && isStandable(nx, y - 1)) {
+
+      resList.push([nx, y - 1]);
+
+    }
+
+    if (isPassableForDupe(nx, y) && isStandable(nx, y + 1)) {
+
+      resList.push([nx, y + 1]);
+
+    }
+
+    if (isPassableForDupe(nx, y) && isPassableForDupe(nx, y + 1) && isStandable(nx, y + 2)) {
+
+      resList.push([nx, y + 2]);
+
+    }
+
+    const jx = x + dx * 2;
+
+    if (isPassableForDupe(nx, y) && isStandable(jx, y)) {
+
+      resList.push([jx, y]);
+
+    }
+
+  }
+
+
+
+  if (onLadder) {
+
+    if (isPassableForDupe(x, y - 1) && (isClimbable(x, y - 1) || isStandable(x, y - 1))) {
+
+      resList.push([x, y - 1]);
+
+    }
+
+    if (isStandable(x, y + 1)) {
+
+      resList.push([x, y + 1]);
+
+    }
+
+  }
+
+  if (inBounds(x, y + 1) && isClimbable(x, y + 1)) {
+
+    resList.push([x, y + 1]);
+
+  }
+
+  if (inBounds(x, y - 1) && isClimbable(x, y - 1)) {
+
+    resList.push([x, y - 1]);
+
+  }
+
+
+
+  return resList;
+
+}
+
+
+
+function buildReachMap(sx, sy) {
+
+  const dist = new Int16Array(COLS * ROWS).fill(-1);
+
+  const parent = new Int16Array(COLS * ROWS).fill(-1);
+
+  if (!inBounds(sx, sy)) return { dist, parent };
+
+
+
+  const startIdx = sy * COLS + sx;
+
+  dist[startIdx] = 0;
+
+  const q = [startIdx];
+
+  let head = 0;
+
+
+
+  while (head < q.length) {
+
+    const cur = q[head++];
+
+    const cx = cur % COLS;
+
+    const cy = (cur - cx) / COLS;
+
+    const d = dist[cur];
+
+    if (d > 75) continue;
+
+
+
+    const nbs = getNeighborsForDupe(cx, cy);
+
+    for (let i = 0; i < nbs.length; i++) {
+
+      const nx = nbs[i][0], ny = nbs[i][1];
+
+      const nIdx = ny * COLS + nx;
+
+      if (dist[nIdx] === -1) {
+
+        dist[nIdx] = d + 1;
+
+        parent[nIdx] = cur;
+
+        q.push(nIdx);
+
+      }
+
+    }
+
+  }
+
+  return { dist, parent };
+
+}
+
+
+
+function reconstructPath(parent, startX, startY, goalX, goalY) {
+
+  const startIdx = startY * COLS + startX;
+
+  let cur = goalY * COLS + goalX;
+
+  const path = [];
+
+  let guard = 0;
+
+  while (cur !== startIdx && cur !== -1 && guard++ < 200) {
+
+    const x = cur % COLS;
+
+    const y = (cur - x) / COLS;
+
+    path.push({ x, y });
+
+    cur = parent[cur];
+
+  }
+
+  path.reverse();
+
+  return path;
+
+}
+
+
+
+function canReachTargetFrom(sx, sy, tx, ty) {
+
+  const dx = Math.abs(sx - tx);
+
+  const dy = ty - sy;
+
+  if (dx <= 1 && dy >= -2 && dy <= 1) return true;
+
+  if (dx === 2 && dy === 0 && isPassableForDupe(sx + Math.sign(tx - sx), sy)) return true;
+
+  return false;
+
+}
+
+
+
+function findBestStandTile(reach, tx, ty, avoidDirectlyAbove = false) {
+
+  let best = null;
+
+  let bestScore = Infinity;
+
+
+
+  for (let sy = ty - 1; sy <= ty + 2; sy++) {
+
+    for (let sx = tx - 2; sx <= tx + 2; sx++) {
+
+      if (!inBounds(sx, sy)) continue;
+
+      if (!canReachTargetFrom(sx, sy, tx, ty)) continue;
+
+      const d = reach.dist[sy * COLS + sx];
+
+      if (d === -1) continue;
+
+      let score = d;
+
+      if (avoidDirectlyAbove && sx === tx && sy === ty - 1) score += 3.5;
+
+      if (score < bestScore) {
+
+        bestScore = score;
+
+        best = { x: sx, y: sy, dist: d };
+
+      }
+
+    }
+
+  }
+
+  return best;
+
+}
+
+
+
+function setDupeBubble(dupe, text, color = '#e2e8f0', duration = 2.6) {
+
+  dupe.bubble = { text, color, timer: duration };
+
+}
+
+
+
+function isJobReserved(type, tx, ty, ignoreDupeId) {
+
+  for (const d of dupes) {
+
+    if (d.id === ignoreDupeId || !d.task) continue;
+
+    if (d.task.type === type && d.task.tx === tx && d.task.ty === ty) return true;
+
+  }
+
+  return false;
+
+}
+
+
+
+function isTaskStillValid(dupe, task) {
+
+  if (!task) return false;
+
+  const c = inBounds(task.tx, task.ty) ? grid[task.ty][task.tx] : null;
+
+  if (!c) return false;
+
+  switch (task.type) {
+
+    case 'dig': return c.digMark && MAT_INFO[c.mat].diggable;
+
+    case 'build': return !!c.blueprint;
+
+    case 'wire': return c.wireBlueprint > 0;
+
+    case 'harvest': return !!(c.building && c.building.id === 'farm_tile' && c.building.growth >= 100);
+
+    case 'wheel': return !!(c.building && c.building.id === 'manual_gen' && c.building.charge < BUILDINGS.manual_gen.maxCharge * 0.96);
+
+    case 'research': return !!(c.building && c.building.id === 'research' && c.building.powered);
+
+    case 'sleep': return !!(c.building && c.building.id === 'cot') && (isNight() || dupe.stamina < 85);
+
+    case 'eat': return res.food >= 1 && dupe.fullness < 90;
+
+    case 'breathe': return dupe.breath < 92 && c.o2 > 320;
+
+    case 'wander': return true;
+
+  }
+
+  return false;
+
+}
+
+
+
+function isNight() {
+
+  return (simTime % CYCLE_DURATION) / CYCLE_DURATION >= 0.76;
+
+}
+
+
+
+function assignTaskToDupe(dupe) {
+
+  const reach = buildReachMap(dupe.gx, dupe.gy);
+
+
+
+  // 1. 緊急喘氣
+
+  if (dupe.breath < 38) {
+
+    let best = null, bestD = Infinity;
+
+    for (let y = 1; y < ROWS - 1; y++) {
+
+      for (let x = 1; x < COLS - 1; x++) {
+
+        const d = reach.dist[y * COLS + x];
+
+        if (d !== -1 && grid[y][x].o2 > 500 && d < bestD) {
+
+          bestD = d; best = { x, y };
+
+        }
+
+      }
+
+    }
+
+    if (best) {
+
+      dupe.task = { type: 'breathe', tx: best.x, ty: best.y, standX: best.x, standY: best.y, label: '喘口氣！' };
+
+      dupe.path = reconstructPath(reach.parent, dupe.gx, dupe.gy, best.x, best.y);
+
+      setDupeBubble(dupe, '缺氧！喘氣中', '#f87171', 2.4);
+
+      return;
+
+    }
+
+  }
+
+
+
+  // 2. 進食
+
+  if (dupe.fullness < 36 && res.food >= 1) {
+
+    let pod = null;
+
+    for (let y = 1; y < ROWS - 1; y++) {
+
+      for (let x = 1; x < COLS - 1; x++) {
+
+        if (grid[y][x].building && grid[y][x].building.id === 'printing_pod') pod = { x, y };
+
+      }
+
+    }
+
+    if (pod && reach.dist[pod.y * COLS + pod.x] !== -1) {
+
+      dupe.task = { type: 'eat', tx: pod.x, ty: pod.y, standX: pod.x, standY: pod.y, label: '享用食物', timer: 1.8 };
+
+      dupe.path = reconstructPath(reach.parent, dupe.gx, dupe.gy, pod.x, pod.y);
+
+      setDupeBubble(dupe, '肚子餓了...', '#fbbf24', 2.2);
+
+      return;
+
+    } else if (res.food >= 1) {
+
+      res.food--;
+
+      dupe.fullness = Math.min(100, dupe.fullness + 68);
+
+      setDupeBubble(dupe, '吃口糧！', '#4ade80', 2);
+
+    }
+
+  }
+
+
+
+  // 3. 夜間睡覺或極度疲勞
+
+  if ((isNight() && dupe.stamina < 85) || dupe.stamina < 22) {
+
+    let bestBed = null, bestD = Infinity;
+
+    for (let y = 1; y < ROWS - 1; y++) {
+
+      for (let x = 1; x < COLS - 1; x++) {
+
+        const b = grid[y][x].building;
+
+        if (b && b.id === 'cot' && !isJobReserved('sleep', x, y, dupe.id)) {
+
+          const d = reach.dist[y * COLS + x];
+
+          if (d !== -1 && d < bestD) { bestD = d; bestBed = { x, y }; }
+
+        }
+
+      }
+
+    }
+
+    if (bestBed) {
+
+      dupe.task = { type: 'sleep', tx: bestBed.x, ty: bestBed.y, standX: bestBed.x, standY: bestBed.y, label: '夜間睡眠' };
+
+      dupe.path = reconstructPath(reach.parent, dupe.gx, dupe.gy, bestBed.x, bestBed.y);
+
+      return;
+
+    }
+
+    if (dupe.stamina < 12) {
+
+      dupe.task = { type: 'nap', tx: dupe.gx, ty: dupe.gy, standX: dupe.gx, standY: dupe.gy, label: '累倒在地上', timer: 4 };
+
+      dupe.path = [];
+
+      setDupeBubble(dupe, '沒床好累...', '#c084fc', 2.5);
+
+      return;
+
+    }
+
+  }
+
+
+
+  // 4. 殖民地工作池
+
+  let bestJob = null;
+
+  let bestCost = Infinity;
+
+
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      const c = grid[y][x];
+
+
+
+      if (c.building && c.building.id === 'farm_tile' && c.building.growth >= 100 && !isJobReserved('harvest', x, y, dupe.id)) {
+
+        const st = findBestStandTile(reach, x, y, false);
+
+        if (st && st.dist - 8 < bestCost) {
+
+          bestCost = st.dist - 8;
+
+          bestJob = { type: 'harvest', tx: x, ty: y, standX: st.x, standY: st.y, label: '採收米虱草', timer: 1.2 };
+
+        }
+
+      }
+
+
+
+      if (c.wireBlueprint > 0 && !isJobReserved('wire', x, y, dupe.id)) {
+
+        const st = findBestStandTile(reach, x, y, false);
+
+        if (st && st.dist - 5 < bestCost) {
+
+          bestCost = st.dist - 5;
+
+          bestJob = { type: 'wire', tx: x, ty: y, standX: st.x, standY: st.y, label: '鋪設電線' };
+
+        }
+
+      }
+
+
+
+      if (c.blueprint && !isJobReserved('build', x, y, dupe.id)) {
+
+        const st = findBestStandTile(reach, x, y, false);
+
+        const prio = (c.blueprint.id === 'ladder') ? 7 : 5;
+
+        if (st && st.dist - prio < bestCost) {
+
+          bestCost = st.dist - prio;
+
+          bestJob = { type: 'build', tx: x, ty: y, standX: st.x, standY: st.y, label: `建造 ${BUILDINGS[c.blueprint.id].name}` };
+
+        }
+
+      }
+
+
+
+      if (c.digMark && MAT_INFO[c.mat].diggable && !isJobReserved('dig', x, y, dupe.id)) {
+
+        const st = findBestStandTile(reach, x, y, true);
+
+        if (st && st.dist - 3 < bestCost) {
+
+          bestCost = st.dist - 3;
+
+          bestJob = { type: 'dig', tx: x, ty: y, standX: st.x, standY: st.y, label: `挖掘${MAT_INFO[c.mat].name}` };
+
+        }
+
+      }
+
+
+
+      if (c.building && c.building.id === 'manual_gen' && !isJobReserved('wheel', x, y, dupe.id)) {
+
+        const cir = circuits[c.circuitId];
+
+        const needCharge = c.building.charge < BUILDINGS.manual_gen.maxCharge * (cir && cir.demand > 0 ? 0.72 : 0.35);
+
+        if (needCharge) {
+
+          const d = reach.dist[y * COLS + x];
+
+          if (d !== -1 && d - 4 < bestCost) {
+
+            bestCost = d - 4;
+
+            bestJob = { type: 'wheel', tx: x, ty: y, standX: x, standY: y, label: '人力發電中' };
+
+          }
+
+        }
+
+      }
+
+
+
+      if (c.building && c.building.id === 'research' && c.building.powered && !isJobReserved('research', x, y, dupe.id)) {
+
+        const d = reach.dist[y * COLS + x];
+
+        if (d !== -1 && d + 1 < bestCost) {
+
+          bestCost = d + 1;
+
+          bestJob = { type: 'research', tx: x, ty: y, standX: x, standY: y, label: '進行科研' };
+
+        }
+
+      }
+
+    }
+
+  }
+
+
+
+  if (bestJob) {
+
+    dupe.task = bestJob;
+
+    dupe.path = reconstructPath(reach.parent, dupe.gx, dupe.gy, bestJob.standX, bestJob.standY);
+
+    return;
+
+  }
+
+
+
+  // 5. 隨機巡邏散步
+
+  if (dupe.idleTimer <= 0) {
+
+    const candidates = [];
+
+    for (let dy = -3; dy <= 3; dy++) {
+
+      for (let dx = -5; dx <= 5; dx++) {
+
+        const nx = dupe.gx + dx, ny = dupe.gy + dy;
+
+        if (!inBounds(nx, ny)) continue;
+
+        const d = reach.dist[ny * COLS + nx];
+
+        if (d >= 1 && d <= 8 && grid[ny][nx].o2 > 300) candidates.push({ x: nx, y: ny });
+
+      }
+
+    }
+
+    if (candidates.length > 0) {
+
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+
+      dupe.task = { type: 'wander', tx: pick.x, ty: pick.y, standX: pick.x, standY: pick.y, label: '待命巡邏' };
+
+      dupe.path = reconstructPath(reach.parent, dupe.gx, dupe.gy, pick.x, pick.y);
+
+      dupe.idleTimer = 2.5 + Math.random() * 2.5;
+
+    } else {
+
+      dupe.idleTimer = 1.5;
+
+    }
+
+  }
+
+}
+
+
+
+function stepDupes(dt) {
+
+  for (const d of dupes) {
+
+    d.animTime += dt;
+
+    if (d.idleTimer > 0) d.idleTimer -= dt;
+
+    if (d.repathCooldown > 0) d.repathCooldown -= dt;
+
+    if (d.bubble) {
+
+      d.bubble.timer -= dt;
+
+      if (d.bubble.timer <= 0) d.bubble = null;
+
+    }
+
+
+
+    const curGx = clamp(Math.floor(d.x), 1, COLS - 2);
+
+    const curGy = clamp(Math.floor(d.y), 1, ROWS - 2);
+
+    d.gx = curGx; d.gy = curGy;
+
+
+
+    // 重力防浮空保護
+
+    if (!isStandable(curGx, curGy) && d.path.length === 0) {
+
+      if (inBounds(curGx, curGy + 1) && isPassableForDupe(curGx, curGy + 1)) {
+
+        d.y += dt * 7.5;
+
+        d.gy = clamp(Math.floor(d.y), 1, ROWS - 2);
+
+        d.task = null;
+
+        continue;
+
+      }
+
+    }
+
+
+
+    // 呼吸、新陳代謝與壓力
+
+    const cell = grid[d.gy][d.gx];
+
+    if (cell.o2 > 260) {
+
+      cell.o2 = Math.max(0, cell.o2 - dt * 14);
+
+      cell.co2 = Math.min(2500, cell.co2 + dt * 7.5);
+
+      d.breath = Math.min(100, d.breath + dt * 26);
+
+    } else if (cell.o2 > 70) {
+
+      cell.o2 = Math.max(0, cell.o2 - dt * 7);
+
+      cell.co2 = Math.min(2500, cell.co2 + dt * 4);
+
+      d.breath = Math.max(0, d.breath - dt * 7);
+
+    } else {
+
+      d.breath = Math.max(0, d.breath - dt * 15);
+
+    }
+
+
+
+    d.fullness = Math.max(0, d.fullness - dt * 0.72);
+
+    const working = d.task && !['wander', 'sleep', 'nap'].includes(d.task.type);
+
+    d.stamina = Math.max(0, d.stamina - dt * (working ? 0.92 : 0.32));
+
+
+
+    let stressDelta = -dt * 0.45;
+
+    if (d.breath < 35) stressDelta += dt * 3.8;
+
+    if (d.fullness < 15) stressDelta += dt * 2.5;
+
+    if (cell.temp > 34 || cell.temp < 10) stressDelta += dt * 1.6;
+
+    if (d.task && d.task.type === 'nap') stressDelta += dt * 2.0;
+
+    d.stress = clamp(d.stress + stressDelta, 0, 100);
+
+
+
+    if (d.breath < 30 && d.task && d.task.type !== 'breathe') {
+
+      d.task = null; d.path = [];
+
+    }
+
+
+
+    if (d.task && d.task.type !== 'nap' && !isTaskStillValid(d, d.task)) {
+
+      d.task = null; d.path = [];
+
+    }
+
+    if (!d.task && d.repathCooldown <= 0) {
+
+      assignTaskToDupe(d);
+
+      d.repathCooldown = 0.25;
+
+    }
+
+
+
+    // 沿路徑移動
+
+    if (d.path.length > 0) {
+
+      const next = d.path[0];
+
+      if (!isPassableForDupe(next.x, next.y)) {
+
+        d.task = null; d.path = [];
+
+        continue;
+
+      }
+
+      const tx = next.x + 0.5, ty = next.y + 0.5;
+
+      const dx = tx - d.x, dy = ty - d.y;
+
+      const dist = Math.hypot(dx, dy);
+
+      const speed = (isClimbable(d.gx, d.gy) && Math.abs(dy) > 0.2) ? 2.4 : 3.2;
+
+
+
+      if (Math.abs(dx) > 0.02) d.facing = dx > 0 ? 1 : -1;
+
+
+
+      if (dist <= speed * dt) {
+
+        d.x = tx; d.y = ty;
+
+        d.gx = next.x; d.gy = next.y;
+
+        d.path.shift();
+
+      } else {
+
+        d.x += (dx / dist) * speed * dt;
+
+        d.y += (dy / dist) * speed * dt;
+
+      }
+
+      continue;
+
+    }
+
+
+
+    // 執行目標任務
+
+    if (!d.task) continue;
+
+    const t = d.task;
+
+    const tc = inBounds(t.tx, t.ty) ? grid[t.ty][t.tx] : null;
+
+    if (!tc) { d.task = null; continue; }
+
+
+
+    if (t.tx !== d.gx) d.facing = t.tx > d.gx ? 1 : -1;
+
+
+
+    if (t.type === 'wander') {
+
+      d.task = null;
+
+    } else if (t.type === 'breathe') {
+
+      if (d.breath >= 92) d.task = null;
+
+    } else if (t.type === 'eat') {
+
+      t.timer -= dt;
+
+      if (t.timer <= 0) {
+
+        if (res.food >= 1) {
+
+          res.food--;
+
+          d.fullness = Math.min(100, d.fullness + 68);
+
+          d.stress = Math.max(0, d.stress - 6);
+
+          setDupeBubble(d, '真美味！', '#4ade80', 2.0);
+
+        }
+
+        d.task = null;
+
+      }
+
+    } else if (t.type === 'sleep') {
+
+      d.stamina = Math.min(100, d.stamina + dt * 11.5);
+
+      d.stress = Math.max(0, d.stress - dt * 5.2);
+
+      if (Math.random() < dt * 1.1) {
+
+        spawnParticle(d.x * TILE, (d.y - 0.5) * TILE, 6, -14, '#a5b4fc', 11, 1.3, 'Z');
+
+      }
+
+      if (d.stamina >= 99 && !isNight()) d.task = null;
+
+    } else if (t.type === 'nap') {
+
+      d.stamina = Math.min(100, d.stamina + dt * 5.5);
+
+      t.timer -= dt;
+
+      if (t.timer <= 0) d.task = null;
+
+    } else if (t.type === 'dig') {
+
+      if (!canReachTargetFrom(d.gx, d.gy, t.tx, t.ty)) { d.task = null; continue; }
+
+      const info = MAT_INFO[tc.mat];
+
+      tc.digProgress += dt;
+
+      if (Math.random() < dt * 7) {
+
+        spawnParticle((t.tx + 0.5) * TILE, (t.ty + 0.5) * TILE, (Math.random() - 0.5) * 60, -30 - Math.random() * 30, info.speck || info.color, 3.2, 0.45);
+
+      }
+
+      if (tc.digProgress >= info.hp) {
+
+        if (info.drop) {
+
+          res[info.drop] = (res[info.drop] || 0) + info.amount;
+
+          if (info.drop === 'copper') stats.dugCopper += info.amount;
+
+          if (info.drop === 'algae') stats.dugAlgae += info.amount;
+
+          spawnParticle((t.tx + 0.5) * TILE, (t.ty + 0.2) * TILE, 0, -22, '#fde047', 12, 1.1, `+${info.amount} ${RES_NAMES[info.drop]}`);
+
+        }
+
+        tc.mat = MAT.EMPTY;
+
+        tc.digMark = false;
+
+        tc.digProgress = 0;
+
+        let nearO2 = 0, nearCO2 = 0, cnt = 0;
+
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+
+          if (inBounds(t.tx + dx, t.ty + dy) && isGasPassable(t.tx + dx, t.ty + dy)) {
+
+            nearO2 += grid[t.ty + dy][t.tx + dx].o2;
+
+            nearCO2 += grid[t.ty + dy][t.tx + dx].co2;
+
+            cnt++;
+
+          }
+
+        }
+
+        tc.o2 = cnt ? (nearO2 / cnt) * 0.72 : 350;
+
+        tc.co2 = cnt ? (nearCO2 / cnt) * 0.72 : 20;
+
+        sfx.play('dig');
+
+        d.task = null;
+
+      }
+
+    } else if (t.type === 'build') {
+
+      if (!canReachTargetFrom(d.gx, d.gy, t.tx, t.ty)) { d.task = null; continue; }
+
+      const bp = tc.blueprint;
+
+      bp.progress += dt;
+
+      if (Math.random() < dt * 5) {
+
+        spawnParticle((t.tx + 0.5) * TILE, (t.ty + 0.5) * TILE, (Math.random() - 0.5) * 45, -25, '#38bdf8', 2.8, 0.4);
+
+      }
+
+      if (bp.progress >= bp.maxProgress) {
+
+        tc.building = {
+
+          id: bp.id, powered: false, active: false,
+
+          charge: bp.id === 'manual_gen' ? 600 : 0,
+
+          growth: 0, health: 100, cropStatus: '生長中 0%', overheat: false
+
+        };
+
+        tc.blueprint = null;
+
+        sfx.play('build');
+
+        setDupeBubble(d, '完工！', '#38bdf8', 1.5);
+
+        recomputePowerGrids();
+
+        d.task = null;
+
+      }
+
+    } else if (t.type === 'wire') {
+
+      if (!canReachTargetFrom(d.gx, d.gy, t.tx, t.ty)) { d.task = null; continue; }
+
+      const need = tc.wireBlueprint === 2 ? BUILDINGS.heavy_wire.buildTime : BUILDINGS.wire.buildTime;
+
+      tc.wireProgress += dt;
+
+      if (tc.wireProgress >= need) {
+
+        tc.wire = tc.wireBlueprint;
+
+        tc.wireBlueprint = 0;
+
+        tc.wireProgress = 0;
+
+        sfx.play('build');
+
+        recomputePowerGrids();
+
+        d.task = null;
+
+      }
+
+    } else if (t.type === 'harvest') {
+
+      if (!canReachTargetFrom(d.gx, d.gy, t.tx, t.ty)) { d.task = null; continue; }
+
+      t.timer -= dt;
+
+      if (t.timer <= 0 && tc.building && tc.building.id === 'farm_tile') {
+
+        tc.building.growth = 0;
+
+        res.food += 3;
+
+        sfx.play('build');
+
+        spawnParticle((t.tx + 0.5) * TILE, (t.ty - 0.3) * TILE, 0, -24, '#4ade80', 12, 1.3, '+3 食物');
+
+        d.task = null;
+
+      }
+
+    } else if (t.type === 'wheel') {
+
+      const b = tc.building;
+
+      b.charge = Math.min(BUILDINGS.manual_gen.maxCharge, b.charge + dt * 520);
+
+      b.running = true;
+
+      if (b.charge >= BUILDINGS.manual_gen.maxCharge * 0.98) {
+
+        b.running = false;
+
+        d.task = null;
+
+      }
+
+    } else if (t.type === 'research') {
+
+      res.rp += dt * 3.2;
+
+      if (Math.random() < dt * 1.8) {
+
+        spawnParticle((t.tx + 0.5) * TILE, (t.ty + 0.1) * TILE, (Math.random() - 0.5) * 14, -20, '#38bdf8', 11, 1.0, '+RP');
+
+      }
+
+      if (d.stamina < 30 || isNight()) d.task = null;
+
+    }
+
+  }
+
+}
+
+
+
+// =========================================================================
+
+// 6. 任務進度與危機警報檢查
+
+// =========================================================================
+
+function checkQuestsAndAlerts() {
+
+  let hasGen = false, hasActiveDiffuser = false, hasFarm = false, hasCot = false;
+
+  let airflowCount = 0, hasSkimmer = false;
+
+  let overheatFarm = null, unpoweredMach = null, overloadTile = null;
+
+
+
+  for (let y = 1; y < ROWS - 1; y++) {
+
+    for (let x = 1; x < COLS - 1; x++) {
+
+      const b = grid[y][x].building;
+
+      if (!b) continue;
+
+      if (b.id === 'manual_gen' || b.id === 'coal_gen') hasGen = true;
+
+      if (b.id === 'diffuser' && b.powered) hasActiveDiffuser = true;
+
+      if (b.id === 'farm_tile') {
+
+        hasFarm = true;
+
+        if (b.overheat && !overheatFarm) overheatFarm = { x, y };
+
+      }
+
+      if (b.id === 'cot') hasCot = true;
+
+      if (b.id === 'airflow_tile') airflowCount++;
+
+      if (b.id === 'skimmer') hasSkimmer = true;
+
+      if (b.overloaded && !overloadTile) overloadTile = { x, y };
+
+      if (BUILDINGS[b.id].electrical && !BUILDINGS[b.id].generator && !b.powered && !b.overloaded && !unpoweredMach) {
+
+        unpoweredMach = { x, y, name: BUILDINGS[b.id].name };
+
+      }
+
+    }
+
+  }
+
+
+
+  const completeQuest = (idx) => {
+
+    if (!quests[idx].done) {
+
+      quests[idx].done = true;
+
+      sfx.play('quest');
+
+      showToast(`✅ 目標完成：${quests[idx].title} — ${quests[idx].tip}`, '#4ade80');
+
+      renderQuestList();
+
+    }
+
+  };
+
+
+
+  if (stats.dugCopper > 0 && stats.dugAlgae > 0) completeQuest(0);
+
+  if (hasGen && hasActiveDiffuser) completeQuest(1);
+
+  if (hasFarm && hasCot) completeQuest(2);
+
+  if (airflowCount >= 2 || hasSkimmer) completeQuest(3);
+
+  if (unlockedTech.cooler || unlockedTech.heavy_wire) completeQuest(4);
+
+
+
+  const newAlerts = [];
+
+  if (overloadTile) {
+
+    newAlerts.push({ text: '⚡ 電路超載跳電！請分路或升級高壓電線', x: overloadTile.x, y: overloadTile.y, level: 'red' });
+
+  }
+
+  const choking = dupes.find(d => d.breath < 40);
+
+  if (choking) {
+
+    newAlerts.push({ text: `🫧 ${choking.name} 嚴重缺氧！`, x: choking.gx, y: choking.gy, level: 'red' });
+
+  } else if (stats.avgO2 < 450) {
+
+    newAlerts.push({ text: '🫧 基地氧氣偏低！請建造或維持製氧機', x: 23, y: 15, level: 'amber' });
+
+  }
+
+  if (res.food <= 2) {
+
+    newAlerts.push({ text: '🌱 食物存量不足！請擴建農田磚', x: 23, y: 16, level: 'amber' });
+
+  }
+
+  if (overheatFarm) {
+
+    newAlerts.push({ text: '🌡️ 農田過熱停長！請遠離發電機或裝冷卻風扇', x: overheatFarm.x, y: overheatFarm.y, level: 'red' });
+
+  }
+
+  if (unpoweredMach && !overloadTile) {
+
+    newAlerts.push({ text: `🔌 ${unpoweredMach.name} 未供電（需接電線與發電機）`, x: unpoweredMach.x, y: unpoweredMach.y, level: 'amber' });
+
+  }
+
+  const stressed = dupes.find(d => d.stress > 65);
+
+  if (stressed) {
+
+    newAlerts.push({ text: `😰 ${stressed.name} 壓力過高！請提供小床鋪休息`, x: stressed.gx, y: stressed.gy, level: 'amber' });
+
+  }
+
+
+
+  if (newAlerts.some(a => a.level === 'red') && simTime - lastAlertSound > 10) {
+
+    sfx.play('warn');
+
+    lastAlertSound = simTime;
+
+  }
+
+
+
+  alerts = newAlerts;
+
+  renderAlerts();
+
+}
+
+
+
+// =========================================================================
+
+// 7. 建造、挖掘與拆除指令處理
+
+// =========================================================================
+
+function hasResources(cost) {
+
+  for (const [k, v] of Object.entries(cost)) {
+
+    if ((res[k] || 0) < v) return false;
+
+  }
+
+  return true;
+
+}
+
+
+
+function spendResources(cost) {
+
+  for (const [k, v] of Object.entries(cost)) res[k] -= v;
+
+}
+
+
+
+function refundResources(cost) {
+
+  for (const [k, v] of Object.entries(cost)) res[k] = (res[k] || 0) + v;
+
+}
+
+
+
+function canPlaceToolAt(toolId, x, y) {
+
+  if (!inBounds(x, y) || x <= 0 || x >= COLS - 1 || y <= 0 || y >= ROWS - 1) return { ok: false, reason: '超出邊界' };
+
+  const c = grid[y][x];
+
+  if (toolId === 'dig') {
+
+    return { ok: MAT_INFO[c.mat].diggable && !c.digMark, reason: '無法挖掘' };
+
+  }
+
+  if (toolId === 'cancel') {
+
+    const can = c.digMark || c.blueprint || c.wireBlueprint > 0 || c.wire > 0 || (c.building && c.building.id !== 'printing_pod');
+
+    return { ok: can, reason: '無可拆除項目' };
+
+  }
+
+  const def = BUILDINGS[toolId];
+
+  if (!def) return { ok: false, reason: '' };
+
+  if (def.tech && !unlockedTech[def.tech]) return { ok: false, reason: '尚未解鎖科技' };
+
+  if (def.isWire) {
+
+    if (c.mat === MAT.GRANITE) return { ok: false, reason: '無法穿過花崗岩' };
+
+    if (c.wire >= def.isWire || c.wireBlueprint >= def.isWire) return { ok: false, reason: '已有同級電線' };
+
+    return { ok: hasResources(def.cost), reason: '銅礦不足' };
+
+  }
+
+  if (c.mat !== MAT.EMPTY) return { ok: false, reason: '需先挖掘清空空間' };
+
+  if (c.building || c.blueprint) return { ok: false, reason: '此格已有建築' };
+
+  if (def.needsFloor && !isSolid(x, y + 1)) return { ok: false, reason: '需要下方實心地板支撐' };
+
+  if (!hasResources(def.cost)) return { ok: false, reason: '資源不足' };
+
+  return { ok: true, reason: '' };
+
+}
+
+
+
+function applyToolToRect(toolId, x0, y0, x1, y1) {
+
+  const minX = Math.max(1, Math.min(x0, x1));
+
+  const maxX = Math.min(COLS - 2, Math.max(x0, x1));
+
+  const minY = Math.max(1, Math.min(y0, y1));
+
+  const maxY = Math.min(ROWS - 2, Math.max(y0, y1));
+
+  let acted = false;
+
+  let lastReason = '';
+
+
+
+  for (let y = minY; y <= maxY; y++) {
+
+    for (let x = minX; x <= maxX; x++) {
+
+      const c = grid[y][x];
+
+      if (toolId === 'dig') {
+
+        if (MAT_INFO[c.mat].diggable && !c.digMark) {
+
+          c.digMark = true;
+
+          c.digProgress = 0;
+
+          acted = true;
+
+        }
+
+      } else if (toolId === 'cancel') {
+
+        if (c.digMark) { c.digMark = false; c.digProgress = 0; acted = true; }
+
+        if (c.blueprint) {
+
+          refundResources(BUILDINGS[c.blueprint.id].cost);
+
+          c.blueprint = null;
+
+          acted = true;
+
+        }
+
+        if (c.wireBlueprint > 0) {
+
+          refundResources(BUILDINGS[c.wireBlueprint === 2 ? 'heavy_wire' : 'wire'].cost);
+
+          c.wireBlueprint = 0; c.wireProgress = 0;
+
+          acted = true;
+
+        } else if (c.building && c.building.id !== 'printing_pod') {
+
+          refundResources(BUILDINGS[c.building.id].cost);
+
+          c.building = null;
+
+          acted = true;
+
+        } else if (c.wire > 0) {
+
+          refundResources(BUILDINGS[c.wire === 2 ? 'heavy_wire' : 'wire'].cost);
+
+          c.wire = 0;
+
+          acted = true;
+
+        }
+
+      } else if (BUILDINGS[toolId]) {
+
+        const chk = canPlaceToolAt(toolId, x, y);
+
+        if (!chk.ok) { lastReason = chk.reason; continue; }
+
+        const def = BUILDINGS[toolId];
+
+        spendResources(def.cost);
+
+        if (def.isWire) {
+
+          if (c.wireBlueprint > 0) refundResources(BUILDINGS[c.wireBlueprint === 2 ? 'heavy_wire' : 'wire'].cost);
+
+          c.wireBlueprint = def.isWire;
+
+          c.wireProgress = 0;
+
+        } else {
+
+          c.blueprint = { id: toolId, progress: 0, maxProgress: def.buildTime };
+
+        }
+
+        acted = true;
+
+      }
+
+    }
+
+  }
+
+
+
+  if (acted) {
+
+    sfx.play('click');
+
+    recomputePowerGrids();
+
+    updateUI();
+
+  } else if (lastReason && x0 === x1 && y0 === y1 && toolId !== 'select') {
+
+    showToast(`⚠️ ${lastReason}`, '#fbbf24');
+
+  }
+
+}
+
+
+
+// =========================================================================
+
+// 8. Canvas 繪製引擎（手繪質感 + 四大濾鏡檢視）
+
+// =========================================================================
+
+function screenToWorld(sx, sy) {
+
+  return {
+
+    wx: (sx - canvas.width / 2) / cam.zoom + cam.x,
+
+    wy: (sy - canvas.height / 2) / cam.zoom + cam.y
+
+  };
+
+}
+
+
+
+function screenToTile(sx, sy) {
+
+  const { wx, wy } = screenToWorld(sx, sy);
+
+  return { x: Math.floor(wx / TILE), y: Math.floor(wy / TILE) };
+
+}
+
+
+
+function tempToColor(t) {
+
+  if (t < 15) return 'rgba(56, 189, 248, 0.58)';
+
+  if (t < 22) return 'rgba(34, 197, 94, 0.44)';
+
+  if (t < 28) return 'rgba(132, 204, 22, 0.45)';
+
+  if (t < 33) return 'rgba(250, 204, 21, 0.54)';
+
+  if (t < 38) return 'rgba(249, 115, 22, 0.62)';
+
+  return 'rgba(239, 68, 68, 0.72)';
+
+}
+
+
+
+function drawBuilding(ctx, b, x, y, ghost = false) {
+
+  const px = x * TILE, py = y * TILE;
+
+  ctx.save();
+
+  if (ghost) ctx.globalAlpha = 0.52;
+
+
+
+  switch (b.id) {
+
+    case 'printing_pod': {
+
+      ctx.fillStyle = '#334155';
+
+      ctx.strokeStyle = '#0f172a';
+
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(px + 4, py + 2, TILE - 8, TILE - 2);
+
+      ctx.strokeRect(px + 4, py + 2, TILE - 8, TILE - 2);
+
+      const glow = 0.65 + 0.35 * Math.sin(renderTime * 3);
+
+      ctx.fillStyle = `rgba(56, 189, 248, ${glow})`;
+
+      ctx.fillRect(px + 10, py + 8, TILE - 20, TILE - 16);
+
+      ctx.fillStyle = '#e0f2fe';
+
+      ctx.fillRect(px + 15, py + 11, 4, TILE - 22);
+
+      break;
+
+    }
+
+    case 'ladder': {
+
+      ctx.strokeStyle = '#d97706';
+
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+
+      ctx.moveTo(px + 11, py); ctx.lineTo(px + 11, py + TILE);
+
+      ctx.moveTo(px + TILE - 11, py); ctx.lineTo(px + TILE - 11, py + TILE);
+
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fbbf24';
+
+      ctx.lineWidth = 2.5;
+
+      for (let r = 6; r < TILE; r += 10) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(px + 11, py + r); ctx.lineTo(px + TILE - 11, py + r);
+
+        ctx.stroke();
+
+      }
+
+      break;
+
+    }
+
+    case 'airflow_tile': {
+
+      ctx.fillStyle = '#475569';
+
+      ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+
+      ctx.strokeStyle = '#94a3b8';
+
+      ctx.lineWidth = 2;
+
+      ctx.strokeRect(px + 2, py + 2, TILE - 4, TILE - 4);
+
+      ctx.fillStyle = '#0f172a';
+
+      for (let r = 8; r < TILE - 6; r += 9) {
+
+        for (let c = 8; c < TILE - 6; c += 9) {
+
+          ctx.fillRect(px + c, py + r, 5, 5);
+
+        }
+
+      }
+
+      break;
+
+    }
+
+    case 'diffuser': {
+
+      ctx.fillStyle = '#1e293b';
+
+      ctx.strokeStyle = '#64748b';
+
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(px + 5, py + 8, TILE - 10, TILE - 10);
+
+      ctx.strokeRect(px + 5, py + 8, TILE - 10, TILE - 10);
+
+      ctx.fillStyle = b.active ? '#4ade80' : '#166534';
+
+      ctx.fillRect(px + 10, py + 14, TILE - 20, 14);
+
+      ctx.fillStyle = b.powered ? '#38bdf8' : '#64748b';
+
+      ctx.fillRect(px + 13, py + 3, TILE - 26, 6);
+
+      break;
+
+    }
+
+    case 'skimmer': {
+
+      ctx.fillStyle = '#312e81';
+
+      ctx.strokeStyle = '#818cf8';
+
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(px + 4, py + 7, TILE - 8, TILE - 9);
+
+      ctx.strokeRect(px + 4, py + 7, TILE - 8, TILE - 9);
+
+      ctx.save();
+
+      ctx.translate(px + TILE / 2, py + TILE / 2 + 2);
+
+      ctx.rotate(b.active ? renderTime * 7 : 0);
+
+      ctx.strokeStyle = '#c4b5fd';
+
+      ctx.lineWidth = 2.5;
+
+      ctx.beginPath();
+
+      ctx.moveTo(-9, 0); ctx.lineTo(9, 0);
+
+      ctx.moveTo(0, -9); ctx.lineTo(0, 9);
+
+      ctx.stroke();
+
+      ctx.restore();
+
+      break;
+
+    }
+
+    case 'cooler': {
+
+      ctx.fillStyle = '#0c4a6e';
+
+      ctx.strokeStyle = '#38bdf8';
+
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(px + 4, py + 6, TILE - 8, TILE - 8);
+
+      ctx.strokeRect(px + 4, py + 6, TILE - 8, TILE - 8);
+
+      ctx.save();
+
+      ctx.translate(px + TILE / 2, py + TILE / 2 + 1);
+
+      ctx.rotate(b.active ? renderTime * 9 : 0);
+
+      ctx.strokeStyle = '#bae6fd';
+
+      ctx.lineWidth = 2.5;
+
+      for (let i = 0; i < 3; i++) {
+
+        ctx.rotate(Math.PI * 2 / 3);
+
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -10); ctx.stroke();
+
+      }
+
+      ctx.restore();
+
+      break;
+
+    }
+
+    case 'manual_gen': {
+
+      ctx.strokeStyle = '#94a3b8';
+
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+
+      ctx.arc(px + TILE / 2, py + TILE / 2, 14, 0, Math.PI * 2);
+
+      ctx.stroke();
+
+      ctx.save();
+
+      ctx.translate(px + TILE / 2, py + TILE / 2);
+
+      ctx.rotate(b.active ? renderTime * (b.running ? 9 : 3) : 0);
+
+      ctx.strokeStyle = '#fbbf24';
+
+      ctx.lineWidth = 2;
+
+      for (let i = 0; i < 4; i++) {
+
+        ctx.rotate(Math.PI / 2);
+
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(12, 0); ctx.stroke();
+
+      }
+
+      ctx.restore();
+
+      if (!ghost) {
+
+        const pct = clamp((b.charge || 0) / BUILDINGS.manual_gen.maxCharge, 0, 1);
+
+        ctx.fillStyle = '#0f172a';
+
+        ctx.fillRect(px + 6, py + TILE - 6, TILE - 12, 4);
+
+        ctx.fillStyle = pct > 0.25 ? '#facc15' : '#ef4444';
+
+        ctx.fillRect(px + 6, py + TILE - 6, (TILE - 12) * pct, 4);
+
+      }
+
+      break;
+
+    }
+
+    case 'coal_gen': {
+
+      ctx.fillStyle = '#334155';
+
+      ctx.strokeStyle = '#0f172a';
+
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(px + 3, py + 10, TILE - 6, TILE - 12);
+
+      ctx.strokeRect(px + 3, py + 10, TILE - 6, TILE - 12);
+
+      ctx.fillStyle = '#475569';
+
+      ctx.fillRect(px + TILE - 13, py + 2, 7, 10);
+
+      ctx.fillStyle = b.active ? (Math.sin(renderTime * 14) > 0 ? '#f97316' : '#facc15') : '#1e293b';
+
+      ctx.fillRect(px + 9, py + 18, 14, 12);
+
+      break;
+
+    }
+
+    case 'farm_tile': {
+
+      ctx.fillStyle = '#5c3a21';
+
+      ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+
+      ctx.fillStyle = '#3f2716';
+
+      ctx.fillRect(px + 1, py + 10, TILE - 2, TILE - 11);
+
+      ctx.strokeStyle = '#8d5b3e';
+
+      ctx.lineWidth = 2;
+
+      ctx.strokeRect(px + 2, py + 2, TILE - 4, TILE - 4);
+
+      if (!ghost) {
+
+        const g = clamp((b.growth || 0) / 100, 0.08, 1);
+
+        const h = g * 26;
+
+        ctx.strokeStyle = b.overheat ? '#f87171' : (b.growth >= 100 ? '#facc15' : '#4ade80');
+
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+
+        ctx.moveTo(px + TILE / 2, py + 2);
+
+        ctx.quadraticCurveTo(px + TILE / 2 - 4, py - h * 0.5, px + TILE / 2, py - h);
+
+        ctx.stroke();
+
+        ctx.fillStyle = b.growth >= 100 ? '#fde047' : '#86efac';
+
+        ctx.beginPath();
+
+        ctx.arc(px + TILE / 2, py - h, b.growth >= 100 ? 5.5 : 3.5, 0, Math.PI * 2);
+
+        ctx.fill();
+
+      }
+
+      break;
+
+    }
+
+    case 'cot': {
+
+      ctx.fillStyle = '#78350f';
+
+      ctx.fillRect(px + 3, py + TILE - 12, TILE - 6, 8);
+
+      ctx.fillRect(px + 4, py + TILE - 18, 4, 16);
+
+      ctx.fillRect(px + TILE - 8, py + TILE - 14, 4, 12);
+
+      ctx.fillStyle = '#38bdf8';
+
+      ctx.fillRect(px + 8, py + TILE - 15, TILE - 16, 6);
+
+      ctx.fillStyle = '#f8fafc';
+
+      ctx.fillRect(px + 8, py + TILE - 18, 9, 4);
+
+      break;
+
+    }
+
+    case 'research': {
+
+      ctx.fillStyle = '#1e293b';
+
+      ctx.strokeStyle = '#38bdf8';
+
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(px + 4, py + 16, TILE - 8, TILE - 18);
+
+      ctx.strokeRect(px + 4, py + 16, TILE - 8, TILE - 18);
+
+      ctx.fillStyle = b.powered ? '#38bdf8' : '#475569';
+
+      ctx.fillRect(px + 9, py + 5, TILE - 18, 11);
+
+      if (b.powered) {
+
+        ctx.fillStyle = '#e0f2fe';
+
+        ctx.fillRect(px + 12, py + 8, 6 + Math.sin(renderTime * 5) * 3, 2);
+
+        ctx.fillRect(px + 12, py + 12, 10, 2);
+
+      }
+
+      break;
+
+    }
+
+  }
+
+
+
+  if (!ghost && BUILDINGS[b.id].electrical && !BUILDINGS[b.id].generator) {
+
+    if (b.overloaded) {
+
+      ctx.fillStyle = '#ef4444';
+
+      ctx.font = 'bold 14px sans-serif';
+
+      ctx.fillText('⚡!', px + TILE - 18, py + 14);
+
+    } else if (!b.powered) {
+
+      ctx.fillStyle = '#facc15';
+
+      ctx.font = 'bold 13px sans-serif';
+
+      ctx.fillText('🔌', px + TILE - 16, py + 14);
+
+    }
+
+  }
+
+
+
+  ctx.restore();
+
+}
+
+
+
+function drawWire(ctx, x, y, wireLevel, isBlueprint = false) {
+
+  const cx = x * TILE + TILE / 2;
+
+  const cy = y * TILE + TILE / 2;
+
+  const cell = grid[y][x];
+
+  const cir = cell.circuitId >= 0 ? circuits[cell.circuitId] : null;
+
+
+
+  ctx.save();
+
+  if (isBlueprint) {
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+
+    ctx.setLineDash([4, 4]);
+
+    ctx.lineWidth = wireLevel === 2 ? 5 : 3;
+
+  } else {
+
+    let col = wireLevel === 2 ? '#facc15' : '#f59e0b';
+
+    if (overlayMode === 'power') {
+
+      if (cir && cir.overloaded) col = (Math.sin(renderTime * 16) > 0) ? '#ef4444' : '#fca5a5';
+
+      else if (cir && cir.supply > 0 && cir.supply >= cir.demand) col = '#4ade80';
+
+      else col = '#94a3b8';
+
+    }
+
+    ctx.strokeStyle = col;
+
+    ctx.lineWidth = wireLevel === 2 ? (overlayMode === 'power' ? 6 : 4) : (overlayMode === 'power' ? 4 : 2.5);
+
+  }
+
+
+
+  const hasNeighborWire = (nx, ny) => {
+
+    if (!inBounds(nx, ny)) return false;
+
+    const nc = grid[ny][nx];
+
+    return isBlueprint ? (nc.wire > 0 || nc.wireBlueprint > 0) : (nc.wire > 0);
+
+  };
+
+
+
+  ctx.beginPath();
+
+  let connected = false;
+
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+
+    if (hasNeighborWire(x + dx, y + dy)) {
+
+      ctx.moveTo(cx, cy);
+
+      ctx.lineTo(cx + dx * (TILE / 2), cy + dy * (TILE / 2));
+
+      connected = true;
+
+    }
+
+  }
+
+  ctx.stroke();
+
+
+
+  ctx.fillStyle = ctx.strokeStyle;
+
+  ctx.beginPath();
+
+  ctx.arc(cx, cy, connected ? (wireLevel === 2 ? 4 : 2.8) : 4, 0, Math.PI * 2);
+
+  ctx.fill();
+
+  ctx.restore();
+
+}
+
+
+
+function drawDupe(ctx, d) {
+
+  const px = d.x * TILE;
+
+  const py = d.y * TILE;
+
+  const walking = d.path.length > 0;
+
+  const bob = walking ? Math.abs(Math.sin(d.animTime * 12)) * 3 : Math.sin(d.animTime * 2.5) * 0.8;
+
+  const selected = d.id === selectedDupeId;
+
+
+
+  ctx.save();
+
+  ctx.translate(px, py - bob);
+
+
+
+  if (selected) {
+
+    ctx.strokeStyle = '#fbbf24';
+
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.arc(0, -4, 18, 0, Math.PI * 2);
+
+    ctx.stroke();
+
+  }
+
+
+
+  ctx.fillStyle = d.suitColor;
+
+  ctx.strokeStyle = '#090b10';
+
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+
+  ctx.roundRect(-8, -2, 16, 15, 5);
+
+  ctx.fill();
+
+  ctx.stroke();
+
+
+
+  const legSwing = walking ? Math.sin(d.animTime * 12) * 3.5 : 0;
+
+  ctx.strokeStyle = '#0f172a';
+
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+
+  ctx.moveTo(-4, 12); ctx.lineTo(-4 - legSwing, 17);
+
+  ctx.moveTo(4, 12); ctx.lineTo(4 + legSwing, 17);
+
+  ctx.stroke();
+
+
+
+  ctx.fillStyle = '#fde68a';
+
+  ctx.strokeStyle = '#090b10';
+
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+
+  ctx.arc(0, -10, 9.5, 0, Math.PI * 2);
+
+  ctx.fill();
+
+  ctx.stroke();
+
+
+
+  ctx.fillStyle = d.hairColor;
+
+  ctx.beginPath();
+
+  if (d.hairStyle === 'spiky') {
+
+    ctx.moveTo(-9, -12); ctx.lineTo(-5, -23); ctx.lineTo(0, -18); ctx.lineTo(5, -23); ctx.lineTo(9, -12);
+
+  } else if (d.hairStyle === 'bob') {
+
+    ctx.arc(0, -12, 10, Math.PI, Math.PI * 2);
+
+  } else {
+
+    ctx.arc(0, -18, 6, 0, Math.PI * 2);
+
+  }
+
+  ctx.fill();
+
+
+
+  const ex = d.facing * 2.5;
+
+  ctx.fillStyle = '#090b10';
+
+  if (d.task && (d.task.type === 'sleep' || d.task.type === 'nap')) {
+
+    ctx.fillRect(ex - 4, -10, 3, 1.5);
+
+    ctx.fillRect(ex + 1, -10, 3, 1.5);
+
+  } else {
+
+    ctx.beginPath();
+
+    ctx.arc(ex - 2.5, -10, 1.6, 0, Math.PI * 2);
+
+    ctx.arc(ex + 2.5, -10, 1.6, 0, Math.PI * 2);
+
+    ctx.fill();
+
+  }
+
+
+
+  if (d.path.length === 0 && d.task && (d.task.type === 'dig' || d.task.type === 'build' || d.task.type === 'wire')) {
+
+    const beamX = (d.task.tx + 0.5) * TILE - px;
+
+    const beamY = (d.task.ty + 0.5) * TILE - (py - bob);
+
+    ctx.strokeStyle = d.task.type === 'dig' ? '#f59e0b' : '#38bdf8';
+
+    ctx.lineWidth = 2.5;
+
+    ctx.beginPath();
+
+    ctx.moveTo(d.facing * 7, 2);
+
+    ctx.lineTo(beamX, beamY);
+
+    ctx.stroke();
+
+  }
+
+
+
+  ctx.font = 'bold 10px sans-serif';
+
+  ctx.textAlign = 'center';
+
+  ctx.fillStyle = 'rgba(10,12,16,0.72)';
+
+  ctx.fillRect(-16, -34, 32, 12);
+
+  ctx.fillStyle = '#f8fafc';
+
+  ctx.fillText(d.name, 0, -25);
+
+
+
+  if (d.bubble) {
+
+    ctx.font = 'bold 10.5px sans-serif';
+
+    const w = ctx.measureText(d.bubble.text).width + 10;
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+
+    ctx.strokeStyle = d.bubble.color;
+
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+
+    ctx.roundRect(-w / 2, -52, w, 16, 6);
+
+    ctx.fill();
+
+    ctx.stroke();
+
+    ctx.fillStyle = d.bubble.color;
+
+    ctx.fillText(d.bubble.text, 0, -40);
+
+  }
+
+
+
+  ctx.restore();
+
+}
+
+
+
+function render() {
+
+  if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+
+    canvas.width = window.innerWidth;
+
+    canvas.height = window.innerHeight;
+
+  }
+
+
+
+  ctx.fillStyle = '#0c0f16';
+
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+
+
+  ctx.save();
+
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+
+  ctx.scale(cam.zoom, cam.zoom);
+
+  ctx.translate(-cam.x, -cam.y);
+
+
+
+  const tl = screenToTile(0, 0);
+
+  const br = screenToTile(canvas.width, canvas.height);
+
+  const minX = Math.max(0, tl.x - 1);
+
+  const maxX = Math.min(COLS - 1, br.x + 1);
+
+  const minY = Math.max(0, tl.y - 1);
+
+  const maxY = Math.min(ROWS - 1, br.y + 1);
+
+
+
+  for (let y = minY; y <= maxY; y++) {
+
+    for (let x = minX; x <= maxX; x++) {
+
+      const c = grid[y][x];
+
+      const px = x * TILE, py = y * TILE;
+
+      const info = MAT_INFO[c.mat];
+
+
+
+      if (c.mat === MAT.EMPTY) {
+
+        ctx.fillStyle = '#141923';
+
+        ctx.fillRect(px, py, TILE, TILE);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+
+        ctx.lineWidth = 1;
+
+        ctx.strokeRect(px, py, TILE, TILE);
+
+
+
+        if (overlayMode === 'normal') {
+
+          if (c.o2 > 300) {
+
+            ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(0.16, (c.o2 / 1800) * 0.14)})`;
+
+            ctx.fillRect(px, py, TILE, TILE);
+
+          }
+
+          if (c.co2 > 80) {
+
+            ctx.fillStyle = `rgba(124, 58, 237, ${Math.min(0.45, (c.co2 / 900) * 0.42)})`;
+
+            ctx.fillRect(px, py, TILE, TILE);
+
+          }
+
+        }
+
+      } else if (c.mat === MAT.WATER) {
+
+        ctx.fillStyle = '#0369a1';
+
+        ctx.fillRect(px, py, TILE, TILE);
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+
+        const wave = Math.sin(renderTime * 3 + x) * 2;
+
+        ctx.fillRect(px, py + 4 + wave, TILE, 6);
+
+      } else {
+
+        ctx.fillStyle = info.color;
+
+        ctx.fillRect(px, py, TILE, TILE);
+
+        ctx.fillStyle = info.dark;
+
+        ctx.fillRect(px, py + TILE - 4, TILE, 4);
+
+        ctx.fillRect(px + TILE - 4, py, 4, TILE);
+
+        if (info.speck) {
+
+          ctx.fillStyle = info.speck;
+
+          const s = c.seed;
+
+          ctx.fillRect(px + 6 + s * 10, py + 7 + (s * 17 % 10), 6, 5);
+
+          ctx.fillRect(px + 20 + (s * 13 % 10), py + 22 + (s * 7 % 8), 7, 5);
+
+        }
+
+        ctx.strokeStyle = 'rgba(9,11,16,0.45)';
+
+        ctx.lineWidth = 1;
+
+        ctx.strokeRect(px, py, TILE, TILE);
+
+      }
+
+
+
+      if (c.building) drawBuilding(ctx, c.building, x, y, false);
+
+      if (c.blueprint) {
+
+        drawBuilding(ctx, { id: c.blueprint.id }, x, y, true);
+
+        const pct = clamp(c.blueprint.progress / c.blueprint.maxProgress, 0, 1);
+
+        ctx.fillStyle = '#0f172a';
+
+        ctx.fillRect(px + 5, py + TILE - 7, TILE - 10, 4);
+
+        ctx.fillStyle = '#38bdf8';
+
+        ctx.fillRect(px + 5, py + TILE - 7, (TILE - 10) * pct, 4);
+
+      }
+
+
+
+      if (c.digMark) {
+
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+
+        ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+
+        ctx.strokeStyle = '#fbbf24';
+
+        ctx.lineWidth = 1.8;
+
+        ctx.strokeRect(px + 3, py + 3, TILE - 6, TILE - 6);
+
+        if (c.digProgress > 0) {
+
+          const pct = clamp(c.digProgress / info.hp, 0, 1);
+
+          ctx.fillStyle = '#0f172a';
+
+          ctx.fillRect(px + 5, py + TILE - 8, TILE - 10, 4);
+
+          ctx.fillStyle = '#fbbf24';
+
+          ctx.fillRect(px + 5, py + TILE - 8, (TILE - 10) * pct, 4);
+
+        }
+
+      }
+
+
+
+      if (c.wire > 0 && overlayMode !== 'power') drawWire(ctx, x, y, c.wire, false);
+
+      if (c.wireBlueprint > 0) drawWire(ctx, x, y, c.wireBlueprint, true);
+
+    }
+
+  }
+
+
+
+  if (overlayMode !== 'normal') {
+
+    for (let y = minY; y <= maxY; y++) {
+
+      for (let x = minX; x <= maxX; x++) {
+
+        const c = grid[y][x];
+
+        const px = x * TILE, py = y * TILE;
+
+        if (overlayMode === 'oxygen' && isGasPassable(x, y)) {
+
+          if (c.co2 > c.o2 && c.co2 > 120) {
+
+            ctx.fillStyle = `rgba(147, 51, 234, ${clamp(c.co2 / 1100, 0.25, 0.72)})`;
+
+          } else if (c.o2 > 220) {
+
+            ctx.fillStyle = `rgba(14, 165, 233, ${clamp(c.o2 / 1400, 0.22, 0.7)})`;
+
+          } else {
+
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.52)';
+
+          }
+
+          ctx.fillRect(px, py, TILE, TILE);
+
+        } else if (overlayMode === 'temp') {
+
+          ctx.fillStyle = tempToColor(c.temp);
+
+          ctx.fillRect(px, py, TILE, TILE);
+
+        } else if (overlayMode === 'power') {
+
+          ctx.fillStyle = 'rgba(8, 11, 18, 0.62)';
+
+          ctx.fillRect(px, py, TILE, TILE);
+
+        }
+
+      }
+
+    }
+
+
+
+    if (overlayMode === 'power') {
+
+      for (let y = minY; y <= maxY; y++) {
+
+        for (let x = minX; x <= maxX; x++) {
+
+          const c = grid[y][x];
+
+          if (c.wire > 0) drawWire(ctx, x, y, c.wire, false);
+
+          if (c.wireBlueprint > 0) drawWire(ctx, x, y, c.wireBlueprint, true);
+
+          if (c.building && BUILDINGS[c.building.id].electrical) {
+
+            const w = BUILDINGS[c.building.id].watt;
+
+            ctx.font = 'bold 10.5px sans-serif';
+
+            ctx.textAlign = 'center';
+
+            ctx.fillStyle = w > 0 ? '#4ade80' : '#fbbf24';
+
+            ctx.fillText((w > 0 ? '+' : '') + w + 'W', x * TILE + TILE / 2, y * TILE + 12);
+
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+
+
+  for (const d of dupes) drawDupe(ctx, d);
+
+
+
+  for (const p of particles) {
+
+    ctx.save();
+
+    ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+
+    if (p.text) {
+
+      ctx.font = `bold ${p.size}px sans-serif`;
+
+      ctx.textAlign = 'center';
+
+      ctx.fillStyle = p.color;
+
+      ctx.fillText(p.text, p.x, p.y);
+
+    } else {
+
+      ctx.fillStyle = p.color;
+
+      ctx.beginPath();
+
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
+      ctx.fill();
+
+    }
+
+    ctx.restore();
+
+  }
+
+
+
+  if (input.dragging && input.dragStartTile && input.dragCurTile && currentTool !== 'select') {
+
+    const x0 = Math.min(input.dragStartTile.x, input.dragCurTile.x);
+
+    const x1 = Math.max(input.dragStartTile.x, input.dragCurTile.x);
+
+    const y0 = Math.min(input.dragStartTile.y, input.dragCurTile.y);
+
+    const y1 = Math.max(input.dragStartTile.y, input.dragCurTile.y);
+
+    for (let y = y0; y <= y1; y++) {
+
+      for (let x = x0; x <= x1; x++) {
+
+        const chk = canPlaceToolAt(currentTool, x, y);
+
+        ctx.fillStyle = chk.ok ? 'rgba(74, 222, 128, 0.28)' : 'rgba(248, 113, 113, 0.25)';
+
+        ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+
+      }
+
+    }
+
+    ctx.strokeStyle = '#38bdf8';
+
+    ctx.lineWidth = 2;
+
+    ctx.strokeRect(x0 * TILE, y0 * TILE, (x1 - x0 + 1) * TILE, (y1 - y0 + 1) * TILE);
+
+  } else if (inBounds(hoverTile.x, hoverTile.y)) {
+
+    const px = hoverTile.x * TILE, py = hoverTile.y * TILE;
+
+    if (BUILDINGS[currentTool]) {
+
+      const chk = canPlaceToolAt(currentTool, hoverTile.x, hoverTile.y);
+
+      ctx.fillStyle = chk.ok ? 'rgba(74, 222, 128, 0.24)' : 'rgba(248, 113, 113, 0.32)';
+
+      ctx.fillRect(px, py, TILE, TILE);
+
+      if (BUILDINGS[currentTool].isWire) drawWire(ctx, hoverTile.x, hoverTile.y, BUILDINGS[currentTool].isWire, true);
+
+      else drawBuilding(ctx, { id: currentTool }, hoverTile.x, hoverTile.y, true);
+
+    }
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+
+    ctx.lineWidth = 1.5;
+
+    ctx.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
+
+  }
+
+
+
+  ctx.restore();
+
+
+
+  if (isNight()) {
+
+    ctx.fillStyle = 'rgba(15, 23, 62, 0.22)';
+
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  }
+
+}
+
+
+
+// =========================================================================
+
+// 9. UI 更新與互動綁定
+
+// =========================================================================
+
+function formatCost(cost) {
+
+  const parts = Object.entries(cost).map(([k, v]) => `${RES_NAMES[k] || k} ${v}`);
+
+  return parts.length ? parts.join(' / ') : '免費';
+
+}
+
+
+
+function renderToolBar() {
+
+  const container = document.getElementById('toolItems');
+
+  container.innerHTML = '';
+
+
+
+  if (currentTab === 'orders') {
+
+    for (const o of ORDERS) {
+
+      const btn = document.createElement('button');
+
+      btn.className = 'tool-btn' + (currentTool === o.id ? ' active' : '');
+
+      btn.innerHTML = `<div class="tool-name">${o.icon} ${o.name}</div><div class="tool-cost">${o.costText}</div><div class="tool-badge">${o.badge}</div>`;
+
+      btn.onclick = () => selectTool(o.id, o.hint);
+
+      container.appendChild(btn);
+
+    }
+
+    return;
+
+  }
+
+
+
+  for (const def of Object.values(BUILDINGS)) {
+
+    if (def.cat !== currentTab) continue;
+
+    const locked = def.tech && !unlockedTech[def.tech];
+
+    const btn = document.createElement('button');
+
+    btn.className = 'tool-btn' + (currentTool === def.id ? ' active' : '') + (locked ? ' locked' : '');
+
+    const wattBadge = def.watt > 0 ? `+${def.watt}W 發電` : (def.watt < 0 ? `${def.watt}W 耗電` : (def.isWire === 2 ? '上限 2500W' : (def.isWire === 1 ? '上限 1000W' : '無需電力')));
+
+    btn.innerHTML = `
+
+      <div class="tool-name">${def.icon || ''} ${def.name}${locked ? ' 🔒' : ''}</div>
+
+      <div class="tool-cost">${formatCost(def.cost)}</div>
+
+      <div class="tool-badge">${locked ? '需研究解鎖' : wattBadge}</div>
+
+    `;
+
+    btn.onclick = () => {
+
+      if (locked) {
+
+        showToast('🔒 請先點擊右上角「科技樹」解鎖此設施！', '#fbbf24');
+
+        return;
+
+      }
+
+      selectTool(def.id, def.desc);
+
+    };
+
+    container.appendChild(btn);
+
+  }
+
+}
+
+
+
+function selectTool(id, hint = '') {
+
+  currentTool = id;
+
+  if (hint) document.getElementById('toolHint').textContent = hint;
+
+  sfx.play('click');
+
+  renderToolBar();
+
+}
+
+
+
+function renderQuestList() {
+
+  const box = document.getElementById('questList');
+
+  box.innerHTML = quests.map(q => `
+
+    <div class="quest-item ${q.done ? 'done' : ''}">
+
+      <div>${q.done ? '✅' : '⬜'} ${q.title}</div>
+
+      <span class="q-sub">${q.sub}</span>
+
+    </div>
+
+  `).join('');
+
+}
+
+
+
+function renderAlerts() {
+
+  const bar = document.getElementById('alertsBar');
+
+  bar.innerHTML = '';
+
+  for (const a of alerts) {
+
+    const chip = document.createElement('div');
+
+    chip.className = 'alert-chip' + (a.level === 'amber' ? ' amber' : '');
+
+    chip.textContent = a.text;
+
+    chip.onclick = () => {
+
+      cam.targetX = (a.x + 0.5) * TILE;
+
+      cam.targetY = (a.y + 0.5) * TILE;
+
+    };
+
+    bar.appendChild(chip);
+
+  }
+
+}
+
+
+
+function renderDupeBar() {
+
+  const bar = document.getElementById('dupeBar');
+
+  bar.innerHTML = '';
+
+  for (const d of dupes) {
+
+    const card = document.createElement('div');
+
+    card.className = 'hud-panel dupe-card' + (d.id === selectedDupeId ? ' selected' : '');
+
+    card.innerHTML = `
+
+      <div class="dupe-avatar" style="background:${d.suitColor}">${d.name[0]}</div>
+
+      <div class="dupe-meta">
+
+        <div class="dupe-name-row">
+
+          <span>${d.name}</span>
+
+          <span style="color:${d.stress > 55 ? '#f87171' : '#94a3b8'};font-size:10.5px;">壓力 ${Math.round(d.stress)}%</span>
+
+        </div>
+
+        <div class="dupe-task">${d.task ? d.task.label : '待命中'}</div>
+
+        <div class="mini-bars">
+
+          <div class="mini-bar" title="氧氣"><div style="width:${d.breath}%;background:#38bdf8"></div></div>
+
+          <div class="mini-bar" title="飽食"><div style="width:${d.fullness}%;background:#4ade80"></div></div>
+
+          <div class="mini-bar" title="體力"><div style="width:${d.stamina}%;background:#fbbf24"></div></div>
+
+          <div class="mini-bar" title="壓力"><div style="width:${d.stress}%;background:#f87171"></div></div>
+
+        </div>
+
+      </div>
+
+    `;
+
+    card.onclick = () => {
+
+      selectedDupeId = d.id;
+
+      cam.targetX = d.x * TILE;
+
+      cam.targetY = d.y * TILE;
+
+      renderDupeBar();
+
+      updateInspector();
+
+    };
+
+    bar.appendChild(card);
+
+  }
+
+}
+
+
+
+function renderTechModal() {
+
+  document.getElementById('modalRP').textContent = `${Math.floor(res.rp)} RP`;
+
+  const list = document.getElementById('techList');
+
+  list.innerHTML = '';
+
+  for (const t of Object.values(TECHS)) {
+
+    const done = !!unlockedTech[t.id];
+
+    const card = document.createElement('div');
+
+    card.className = 'tech-card' + (done ? ' unlocked' : '');
+
+    card.innerHTML = `
+
+      <div>
+
+        <div style="font-weight:800;font-size:13px;color:${done ? '#86efac' : '#f8fafc'}">${t.name}</div>
+
+        <div style="font-size:11.5px;color:var(--text-dim);margin-top:3px;">${t.desc}</div>
+
+      </div>
+
+      <button class="btn-primary" ${done || res.rp < t.cost ? 'disabled' : ''}>${done ? '已解鎖' : `解鎖 (${t.cost} RP)`}</button>
+
+    `;
+
+    card.querySelector('button').onclick = () => {
+
+      if (done || res.rp < t.cost) return;
+
+      res.rp -= t.cost;
+
+      unlockedTech[t.id] = true;
+
+      sfx.play('quest');
+
+      showToast(`🔬 科技解鎖：${t.name}！`, '#38bdf8');
+
+      renderTechModal();
+
+      renderToolBar();
+
+      checkQuestsAndAlerts();
+
+      updateUI();
+
+    };
+
+    list.appendChild(card);
+
+  }
+
+}
+
+
+
+function updateInspector() {
+
+  if (!inBounds(hoverTile.x, hoverTile.y)) return;
+
+  const c = grid[hoverTile.y][hoverTile.x];
+
+  const titleEl = document.getElementById('inspTitle');
+
+  const coordEl = document.getElementById('inspCoord');
+
+  const descEl = document.getElementById('inspDesc');
+
+  const statsEl = document.getElementById('inspStats');
+
+
+
+  coordEl.textContent = `(${c.x}, ${c.y})`;
+
+
+
+  if (c.building) {
+
+    const def = BUILDINGS[c.building.id];
+
+    titleEl.textContent = `${def.icon || '🏠'} ${def.name}`;
+
+    descEl.textContent = def.desc;
+
+  } else if (c.blueprint) {
+
+    titleEl.textContent = `📐 建造中：${BUILDINGS[c.blueprint.id].name}`;
+
+    descEl.textContent = '複製人將自動前來施工。';
+
+  } else {
+
+    titleEl.textContent = MAT_INFO[c.mat].name;
+
+    descEl.textContent = MAT_INFO[c.mat].diggable ? '可使用「挖掘指令」開採資源。' : '滾輪縮放｜右鍵拖曳平移｜右鍵單擊取消工具';
+
+  }
+
+
+
+  const rows = [];
+
+  rows.push(`<span>🌡️ 溫度：<b>${c.temp.toFixed(1)}°C</b></span>`);
+
+  if (isGasPassable(c.x, c.y)) {
+
+    rows.push(`<span>🫧 氧氣：<b>${Math.round(c.o2)}g</b></span>`);
+
+    rows.push(`<span>🌫️ CO₂：<b>${Math.round(c.co2)}g</b></span>`);
+
+  }
+
+  if (c.circuitId >= 0 && circuits[c.circuitId]) {
+
+    const cir = circuits[c.circuitId];
+
+    rows.push(`<span>⚡ 電路：<b>${cir.demand}/${cir.maxWatt}W</b></span>`);
+
+  }
+
+  if (c.building && c.building.id === 'farm_tile') {
+
+    rows.push(`<span>🌱 狀態：<b>${c.building.cropStatus}</b></span>`);
+
+  }
+
+  statsEl.innerHTML = rows.join('');
+
+}
+
+
+
+function updateSpeedButtons() {
+
+  for (const s of [0, 1, 2, 3]) {
+
+    document.getElementById('spd' + s).classList.toggle('active', gameSpeed === s);
+
+  }
+
+}
+
+
+
+function updateUI() {
+
+  const frac = (simTime % CYCLE_DURATION) / CYCLE_DURATION;
+
+  document.getElementById('cycleText').textContent = `週期 ${cycle}${isNight() ? ' 🌙' : ' ☀️'}`;
+
+  document.getElementById('timeFill').style.width = `${(frac * 100).toFixed(1)}%`;
+
+
+
+  const pPill = document.getElementById('powerPill');
+
+  document.getElementById('powerText').textContent = `${stats.totalDemand}W / ${stats.totalSupply}W`;
+
+  pPill.classList.toggle('warn', stats.anyOverload || stats.totalDemand > stats.totalSupply);
+
+
+
+  const oPill = document.getElementById('o2Pill');
+
+  document.getElementById('o2Text').textContent = `O₂ ${Math.round(stats.avgO2)}g`;
+
+  oPill.classList.toggle('warn', stats.avgO2 < 450);
+
+
+
+  const tPill = document.getElementById('tempPill');
+
+  document.getElementById('tempText').textContent = `${stats.avgTemp.toFixed(1)}°C`;
+
+  tPill.classList.toggle('warn', stats.avgTemp > 32);
+
+
+
+  document.getElementById('resDirt').textContent = Math.floor(res.dirt);
+
+  document.getElementById('resSand').textContent = Math.floor(res.sandstone);
+
+  document.getElementById('resCopper').textContent = Math.floor(res.copper);
+
+  document.getElementById('resCoal').textContent = Math.floor(res.coal);
+
+  document.getElementById('resAlgae').textContent = Math.floor(res.algae);
+
+  document.getElementById('resFood').textContent = `${Math.floor(res.food)} 份`;
+
+  document.getElementById('resRP').textContent = `${Math.floor(res.rp)} RP`;
+
+  document.getElementById('rpBadge').textContent = Math.floor(res.rp);
+
+
+
+  renderDupeBar();
+
+  updateInspector();
+
+  if (document.getElementById('techModal').classList.contains('open')) renderTechModal();
+
+}
+
+
+
+// =========================================================================
+
+// 10. 事件監聽與主迴圈
+
+// =========================================================================
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+
+
+canvas.addEventListener('mousedown', e => {
+
+  sfx.init();
+
+  input.mouseX = e.clientX;
+
+  input.mouseY = e.clientY;
+
+  const tile = screenToTile(e.clientX, e.clientY);
+
+
+
+  if (e.button === 2 || e.button === 1) {
+
+    input.panning = true;
+
+    input.panMoved = false;
+
+    input.panStartX = e.clientX;
+
+    input.panStartY = e.clientY;
+
+    input.camStartX = cam.x;
+
+    input.camStartY = cam.y;
+
+    cam.targetX = null; cam.targetY = null;
+
+  } else if (e.button === 0) {
+
+    if (currentTool === 'select') {
+
+      const { wx, wy } = screenToWorld(e.clientX, e.clientY);
+
+      const hit = dupes.find(d => Math.hypot(d.x * TILE - wx, d.y * TILE - wy) < 22);
+
+      selectedDupeId = hit ? hit.id : null;
+
+      renderDupeBar();
+
+      updateInspector();
+
+    } else {
+
+      input.dragging = true;
+
+      input.dragStartTile = tile;
+
+      input.dragCurTile = tile;
+
+    }
+
+  }
+
+});
+
+
+
+window.addEventListener('mousemove', e => {
+
+  input.mouseX = e.clientX;
+
+  input.mouseY = e.clientY;
+
+
+
+  if (input.panning) {
+
+    const dx = e.clientX - input.panStartX;
+
+    const dy = e.clientY - input.panStartY;
+
+    if (Math.hypot(dx, dy) > 4) input.panMoved = true;
+
+    cam.x = clamp(input.camStartX - dx / cam.zoom, 0, COLS * TILE);
+
+    cam.y = clamp(input.camStartY - dy / cam.zoom, 0, ROWS * TILE);
+
+    return;
+
+  }
+
+
+
+  const t = screenToTile(e.clientX, e.clientY);
+
+  if (t.x !== hoverTile.x || t.y !== hoverTile.y) {
+
+    hoverTile = t;
+
+    if (input.dragging) input.dragCurTile = t;
+
+    updateInspector();
+
+  }
+
+});
+
+
+
+window.addEventListener('mouseup', e => {
+
+  if (e.button === 2 || e.button === 1) {
+
+    if (input.panning && !input.panMoved && currentTool !== 'select') {
+
+      selectTool('select', ORDERS[0].hint);
+
+    }
+
+    input.panning = false;
+
+  } else if (e.button === 0 && input.dragging) {
+
+    applyToolToRect(currentTool, input.dragStartTile.x, input.dragStartTile.y, input.dragCurTile.x, input.dragCurTile.y);
+
+    input.dragging = false;
+
+    input.dragStartTile = null;
+
+    input.dragCurTile = null;
+
+  }
+
+});
+
+
+
+canvas.addEventListener('wheel', e => {
+
+  e.preventDefault();
+
+  const before = screenToWorld(e.clientX, e.clientY);
+
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+
+  cam.zoom = clamp(cam.zoom * factor, 0.55, 2.2);
+
+  const after = screenToWorld(e.clientX, e.clientY);
+
+  cam.x += before.wx - after.wx;
+
+  cam.y += before.wy - after.wy;
+
+  cam.targetX = null; cam.targetY = null;
+
+}, { passive: false });
+
+
+
+window.addEventListener('keydown', e => {
+
+  input.keys[e.code] = true;
+
+  if (e.code === 'Space') {
+
+    e.preventDefault();
+
+    gameSpeed = gameSpeed === 0 ? 1 : 0;
+
+    updateSpeedButtons();
+
+  } else if (e.key === '1') { gameSpeed = 1; updateSpeedButtons(); }
+
+  else if (e.key === '2') { gameSpeed = 2; updateSpeedButtons(); }
+
+  else if (e.key === '3') { gameSpeed = 3; updateSpeedButtons(); }
+
+  else if (e.code === 'Escape') {
+
+    document.getElementById('techModal').classList.remove('open');
+
+    selectTool('select', ORDERS[0].hint);
+
+  } else if (e.code === 'F1') { e.preventDefault(); setOverlay('normal'); }
+
+  else if (e.code === 'F2') { e.preventDefault(); setOverlay('oxygen'); }
+
+  else if (e.code === 'F3') { e.preventDefault(); setOverlay('temp'); }
+
+  else if (e.code === 'F4') { e.preventDefault(); setOverlay('power'); }
+
+});
+
+
+
+window.addEventListener('keyup', e => { input.keys[e.code] = false; });
+
+
+
+function setOverlay(mode) {
+
+  overlayMode = mode;
+
+  document.querySelectorAll('.overlay-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+
+  sfx.play('click');
+
+}
+
+
+
+for (const s of [0, 1, 2, 3]) {
+
+  document.getElementById('spd' + s).onclick = () => { gameSpeed = s; updateSpeedButtons(); sfx.play('click'); };
+
+}
+
+
+
+document.querySelectorAll('.overlay-btn').forEach(b => {
+
+  b.onclick = () => setOverlay(b.dataset.mode);
+
+});
+
+
+
+document.querySelectorAll('.tab-btn').forEach(b => {
+
+  b.onclick = () => {
+
+    currentTab = b.dataset.tab;
+
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+
+    renderToolBar();
+
+    sfx.play('click');
+
+  };
+
+});
+
+
+
+document.getElementById('questToggle').onclick = () => {
+
+  const p = document.getElementById('questPanel');
+
+  p.classList.toggle('collapsed');
+
+  document.getElementById('questChevron').textContent = p.classList.contains('collapsed') ? '▸' : '▾';
+
+};
+
+
+
+document.getElementById('btnTech').onclick = () => {
+
+  renderTechModal();
+
+  document.getElementById('techModal').classList.toggle('open');
+
+  sfx.play('click');
+
+};
+
+document.getElementById('closeTech').onclick = () => document.getElementById('techModal').classList.remove('open');
+
+
+
+document.getElementById('btnMute').onclick = (e) => {
+
+  sfx.muted = !sfx.muted;
+
+  e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+
+};
+
+
+
+document.getElementById('btnReset').onclick = () => {
+
+  sfx.play('click');
+
+  initWorld();
+
+  showToast('🌍 已生成全新深空殖民星體！', '#38bdf8');
+
+};
+
+
+
+let lastTs = performance.now();
+
+function loop(ts) {
+
+  const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+
+  lastTs = ts;
+
+  renderTime += rawDt;
+
+
+
+  const panSpd = (420 / cam.zoom) * rawDt;
+
+  if (input.keys['KeyW'] || input.keys['ArrowUp']) { cam.y -= panSpd; cam.targetY = null; }
+
+  if (input.keys['KeyS'] || input.keys['ArrowDown']) { cam.y += panSpd; cam.targetY = null; }
+
+  if (input.keys['KeyA'] || input.keys['ArrowLeft']) { cam.x -= panSpd; cam.targetX = null; }
+
+  if (input.keys['KeyD'] || input.keys['ArrowRight']) { cam.x += panSpd; cam.targetX = null; }
+
+
+
+  if (cam.targetX !== null && cam.targetY !== null) {
+
+    cam.x += (cam.targetX - cam.x) * Math.min(1, rawDt * 8);
+
+    cam.y += (cam.targetY - cam.y) * Math.min(1, rawDt * 8);
+
+    if (Math.hypot(cam.targetX - cam.x, cam.targetY - cam.y) < 3) {
+
+      cam.targetX = null; cam.targetY = null;
+
+    }
+
+  }
+
+  cam.x = clamp(cam.x, 0, COLS * TILE);
+
+  cam.y = clamp(cam.y, 0, ROWS * TILE);
+
+
+
+  const simDt = rawDt * gameSpeed;
+
+  if (simDt > 0) {
+
+    simTime += simDt;
+
+    cycle = Math.floor(simTime / CYCLE_DURATION) + 1;
+
+
+
+    stepDupes(simDt);
+
+
+
+    simAccum += simDt;
+
+    if (simAccum >= 0.16) {
+
+      const step = Math.min(0.32, simAccum);
+
+      simAccum = 0;
+
+      stepGasAndWater(step);
+
+      stepTemperature(step);
+
+      stepBuildings(step);
+
+    }
+
+
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+
+      const p = particles[i];
+
+      p.x += p.vx * rawDt;
+
+      p.y += p.vy * rawDt;
+
+      p.life -= rawDt;
+
+      if (p.life <= 0) particles.splice(i, 1);
+
+    }
+
+  }
+
+
+
+  uiAccum += rawDt;
+
+  if (uiAccum >= 0.25) {
+
+    uiAccum = 0;
+
+    checkQuestsAndAlerts();
+
+    updateUI();
+
+  }
+
+
+
+  render();
+
+  requestAnimationFrame(loop);
+
+}
+
+
+
+initWorld();
+
+requestAnimationFrame(loop);
+
+})();
+
+</script>
+
+</body>
+
+</html>n)</title>
 <style>
   :root {
     --bg-dark: #0d1117;
