@@ -394,9 +394,9 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 let grid = [];
-let debris = [];     // 地上散落物 { x, y, item, amount, sweep }
+let debris = [];
 let dupes = [];
-let camera = { x: (COLS / 2) * TILE_SIZE, y: (ROWS * 0.42) * TILE_SIZE, zoom: 0.85 };
+let camera = { x: (COLS / 2) * TILE_SIZE, y: (ROWS * 0.42) * TILE_SIZE, zoom: 1.0 };
 let simSpeed = 1;
 let overlayMode = 'NORMAL';
 let currentTool = 'DIG';
@@ -404,9 +404,9 @@ let selectedBuilding = null;
 let activeCategory = null;
 let brushPriority = 5;
 
-let gameTime = 0;       // 秒數，每 300 秒為 1 Cycle
+let gameTime = 0;
 let cycleCount = 1;
-let podCooldown = 0;    // 0 表示列印艙可招募
+let podCooldown = 0;
 let sciencePoints = 0;
 let foodKcal = 12000;
 let storedBattery = 2000;
@@ -444,7 +444,7 @@ function createCell(mat, mass = 1000, temp = 22) {
     wireBlueprint: false,
     pipe: false,
     pipeBlueprint: false,
-    pipeLiquid: 0,      // 0:無, 5:清水, 6:污染水
+    pipeLiquid: 0,
     pipeMass: 0,
     buildProg: 0,
     digProg: 0
@@ -454,61 +454,49 @@ function createCell(mat, mass = 1000, temp = 22) {
 function generateWorld() {
   grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
   const spawnX = Math.floor(COLS / 2);
-  const spawnY = Math.floor(ROWS * 0.42); // 中上層砂岩區
+  const spawnY = Math.floor(ROWS * 0.42);
 
   for (let y = 0; y < ROWS; y++) {
     const depthRatio = y / ROWS;
     for (let x = 0; x < COLS; x++) {
-      // 外圍中子質邊界
       if (x <= 1 || x >= COLS - 2 || y <= 1 || y >= ROWS - 2) {
         grid[y][x] = createCell(MAT.NEUTRONIUM, 99999, 20);
         continue;
       }
-
-      // 頂部太空真空帶
       if (y < 14) {
         grid[y][x] = createCell(MAT.VACUUM, 0, -40);
         continue;
       }
 
-      // 偽隨機雜訊
       const n1 = Math.sin(x * 0.14 + y * 0.11) + Math.cos(x * 0.08 - y * 0.17);
       const n2 = Math.sin(x * 0.31 - y * 0.27);
       const distFromSpawn = Math.hypot(x - spawnX, y - spawnY);
 
-      // 分層生態區判斷
       if (distFromSpawn < 24) {
-        // 出生砂岩生態區 (富含砂岩、泥土、藻類、銅礦、氧氣石與小型清水池)
         if (n1 > 1.25) grid[y][x] = createCell(MAT.ALGAE, 800, 22);
         else if (n1 < -1.35) grid[y][x] = createCell(MAT.COPPER_ORE, 900, 23);
         else if (n2 > 1.55) grid[y][x] = createCell(MAT.OXYLITE, 600, 21);
         else if (n2 < -1.45) grid[y][x] = createCell(MAT.DIRT, 900, 22);
         else grid[y][x] = createCell(MAT.SANDSTONE, 1000, 22);
       } else if (depthRatio < 0.22) {
-        // 上層冰原低溫生態區
         if (n1 > 0.6) grid[y][x] = createCell(MAT.ICE, 1000, -18);
         else if (n2 > 1.2) grid[y][x] = createCell(MAT.HYDROGEN, 500, -15);
         else grid[y][x] = createCell(MAT.ABYSSALITE, 1200, -10);
       } else if (depthRatio > 0.88) {
-        // 底部深處岩漿層
         if (y > ROWS - 12) grid[y][x] = createCell(MAT.MAGMA, 1800, 1400);
         else grid[y][x] = createCell(MAT.ABYSSALITE, 1500, 90);
       } else if (depthRatio > 0.72) {
-        // 原油與煤炭深層區
         if (n1 > 1.0) grid[y][x] = createCell(MAT.CRUDE_OIL, 1000, 65);
         else if (n2 > 1.1) grid[y][x] = createCell(MAT.COAL, 1000, 55);
         else grid[y][x] = createCell(MAT.SANDSTONE, 1100, 50);
       } else {
-        // 中層交錯：軟泥沼澤區 vs 煤炭礦區
         const zone = Math.sin(x * 0.05 + y * 0.04);
         if (zone > 0.35) {
-          // 軟泥區 (軟泥、污染水、污染氧)
           if (n1 > 0.8) grid[y][x] = createCell(MAT.SLIME, 800, 30);
           else if (n1 < -1.1) grid[y][x] = createCell(MAT.POLLUTED_WATER, 1000, 29);
           else if (n2 > 1.45) grid[y][x] = createCell(MAT.POLLUTED_O2, 900, 30);
           else grid[y][x] = createCell(MAT.DIRT, 950, 28);
         } else {
-          // 礦物與地下蓄水層
           if (n1 > 1.1) grid[y][x] = createCell(MAT.COAL, 1000, 25);
           else if (n1 < -1.2) grid[y][x] = createCell(MAT.COPPER_ORE, 1000, 25);
           else if (n2 > 1.35) grid[y][x] = createCell(MAT.ALGAE, 850, 24);
@@ -518,7 +506,7 @@ function generateWorld() {
     }
   }
 
-  // 開鑿出生點安全洞穴 (寬 16 x 高 8)
+  // 開鑿出生點安全洞穴
   for (let dy = -4; dy <= 3; dy++) {
     for (let dx = -8; dx <= 8; dx++) {
       const gx = spawnX + dx;
@@ -531,7 +519,7 @@ function generateWorld() {
     }
   }
 
-  // 出生點左下方生成天然清水池 (方便抽水幫浦與研究站取水)
+  // 出生點左下方天然清水池
   for (let dy = 5; dy <= 9; dy++) {
     for (let dx = -10; dx <= -3; dx++) {
       const gx = spawnX + dx;
@@ -546,29 +534,31 @@ function generateWorld() {
     }
   }
 
-  // 出生點右方嵌入兩顆高濃度氧氣石保障開局呼吸
+  // 出生點右方高濃度氧氣石
   grid[spawnY - 1][spawnX + 7] = createCell(MAT.OXYLITE, 900, 21);
   grid[spawnY][spawnX + 7] = createCell(MAT.OXYLITE, 900, 21);
 
-  // 放置中央列印艙
+  // 中央列印艙
   grid[spawnY + 2][spawnX].building = { id: 'pod', hp: 100, powered: true, timer: 0 };
 
-  // 生成 3 名初始複製人
+  // 生成 3 名精緻 Q 版初始複製人 (含專屬髮型與配色)
   dupes = [
-    createDupe(1, '米普 (Meep)', '#38bdf8', spawnX - 2, spawnY + 2),
-    createDupe(2, '琳賽 (Lindsay)', '#f472b6', spawnX + 2, spawnY + 2),
-    createDupe(3, '哈羅德 (Harold)', '#4ade80', spawnX + 4, spawnY + 2)
+    createDupe(1, '米普 (Meep)', '#38bdf8', spawnX - 2, spawnY + 2, 'spiky', '#1e3a8a'),
+    createDupe(2, '琳賽 (Lindsay)', '#f472b6', spawnX + 2, spawnY + 2, 'pigtails', '#be185d'),
+    createDupe(3, '哈羅德 (Harold)', '#4ade80', spawnX + 4, spawnY + 2, 'goggles', '#14532d')
   ];
 
   camera.x = spawnX * TILE_SIZE;
   camera.y = spawnY * TILE_SIZE;
 }
 
-function createDupe(id, name, color, x, y) {
+function createDupe(id, name, color, x, y, hairStyle = 'spiky', hairColor = '#1e293b') {
   return {
-    id, name, color,
+    id, name, color, hairStyle, hairColor,
     x, y,
     px: x, py: y,
+    facing: 1,
+    walkCycle: 0,
     breath: 100,
     calories: 3800,
     stamina: 100,
@@ -590,13 +580,11 @@ let totalPowerGen = 0;
 let totalPowerDemand = 0;
 
 function stepPhysics(dt) {
-  // 僅針對玩家鏡頭與基地活躍範圍做高頻物理運算，確保 160x240 地圖穩跑 60 FPS
   const minX = Math.max(2, Math.floor((camera.x - canvas.width / camera.zoom) / TILE_SIZE) - 18);
   const maxX = Math.min(COLS - 3, Math.ceil((camera.x + canvas.width / camera.zoom) / TILE_SIZE) + 18);
   const minY = Math.max(2, Math.floor((camera.y - canvas.height / camera.zoom) / TILE_SIZE) - 18);
   const maxY = Math.min(ROWS - 3, Math.ceil((camera.y + canvas.height / camera.zoom) / TILE_SIZE) + 18);
 
-  // 1. 電力系統計算
   totalPowerGen = 0;
   totalPowerDemand = 0;
   let batteryCount = 0;
@@ -615,12 +603,10 @@ function stepPhysics(dt) {
   storedBattery = Math.max(0, Math.min(maxBatteryCap, storedBattery + netPower * dt));
   const gridHasPower = (totalPowerGen >= totalPowerDemand) || storedBattery > 5;
 
-  // 2. 建築設備運作與管線傳輸
   for (let y = minY; y <= maxY; y++) {
     for (let x = minX; x <= maxX; x++) {
       const cell = grid[y][x];
 
-      // 氧氣石自然揮發
       if (cell.mat === MAT.OXYLITE && Math.random() < 0.15 * dt) {
         const dirs = [[0,-1],[1,0],[-1,0],[0,1]];
         for (const [dx, dy] of dirs) {
@@ -642,13 +628,11 @@ function stepPhysics(dt) {
         if (b.activeTimer > 0) { b.activeTimer -= dt; b.active = b.activeTimer > 0; }
         else { b.active = false; }
 
-        // 氧氣擴散器
         if (b.id === 'diffuser' && b.powered && resources.algae >= 1 * dt && cell.mass < 2100) {
           resources.algae -= 1 * dt;
           if (cell.mat === MAT.VACUUM || cell.mat === MAT.CO2) cell.mat = MAT.OXYGEN;
           if (cell.mat === MAT.OXYGEN) cell.mass += 450 * dt;
         }
-        // 藻類培養箱
         if (b.id === 'terrarium' && resources.algae >= 0.3 * dt) {
           resources.algae -= 0.3 * dt;
           if (cell.mat === MAT.CO2 && cell.mass > 50) {
@@ -658,12 +642,10 @@ function stepPhysics(dt) {
             cell.mass += 90 * dt;
           }
         }
-        // 碳素撇除器 (消除底部二氧化碳)
         if (b.id === 'skimmer' && b.powered && cell.mat === MAT.CO2 && cell.mass > 40) {
           cell.mass = Math.max(0, cell.mass - 350 * dt);
           if (cell.mass <= 40) { cell.mat = MAT.OXYGEN; cell.mass = 500; }
         }
-        // 煤炭發電機
         if (b.id === 'coal_gen' && resources.coal >= 1.5 * dt) {
           resources.coal -= 1.5 * dt;
           b.active = true;
@@ -673,7 +655,6 @@ function stepPhysics(dt) {
             grid[y-1][x].mass = 600;
           }
         }
-        // 抽水幫浦：抽入周圍清水或污染水進入自身管道
         if (b.id === 'pump' && b.powered && cell.pipe && cell.pipeMass < 800) {
           if (cell.mat === MAT.WATER || cell.mat === MAT.POLLUTED_WATER) {
             const take = Math.min(cell.mass, 400 * dt);
@@ -683,11 +664,9 @@ function stepPhysics(dt) {
             if (cell.mass <= 10) grid[y][x] = createCell(MAT.OXYGEN, 1000, cell.temp);
           }
         }
-        // 淨水器：將管內污染水轉為清水
         if (b.id === 'sieve' && b.powered && cell.pipe && cell.pipeLiquid === MAT.POLLUTED_WATER && cell.pipeMass > 0) {
           cell.pipeLiquid = MAT.WATER;
         }
-        // 液體排水口：將管內液體排入方格
         if (b.id === 'vent' && cell.pipe && cell.pipeMass > 20 && !MAT_INFO[cell.mat].solid) {
           const out = Math.min(cell.pipeMass, 500 * dt);
           cell.mat = cell.pipeLiquid || MAT.WATER;
@@ -697,7 +676,6 @@ function stepPhysics(dt) {
         }
       }
 
-      // 液體管道流動 (向上、左、右擴散流動)
       if (cell.pipe && cell.pipeMass > 15) {
         const pDirs = [[0,-1],[1,0],[-1,0],[0,1]];
         for (const [dx, dy] of pDirs) {
@@ -714,7 +692,6 @@ function stepPhysics(dt) {
     }
   }
 
-  // 3. 氣體擴散與重力分層 (氧氣上浮、二氧化碳下沉) + 液體流動
   for (let iter = 0; iter < 2; iter++) {
     for (let y = maxY; y >= minY; y--) {
       for (let x = minX; x <= maxX; x++) {
@@ -722,7 +699,6 @@ function stepPhysics(dt) {
         const info = MAT_INFO[c.mat];
         if (info.solid || (c.building && BUILDINGS[c.building.id].airtight)) continue;
 
-        // 液體重力下落與水平攤平
         if (info.type === 'liquid' && c.mass > 5) {
           const below = grid[y+1][x];
           if (below && !MAT_INFO[below.mat].solid && MAT_INFO[below.mat].type !== 'liquid') {
@@ -736,7 +712,6 @@ function stepPhysics(dt) {
             if (c.mass <= 2) grid[y][x] = createCell(MAT.OXYGEN, 900, c.temp);
             continue;
           }
-          // 側向流動
           const side = Math.random() < 0.5 ? -1 : 1;
           const adj = grid[y][x + side];
           if (adj && !MAT_INFO[adj.mat].solid) {
@@ -751,9 +726,7 @@ function stepPhysics(dt) {
           }
         }
 
-        // 氣體擴散與密度分層
         if (info.type === 'gas' && c.mass > 20) {
-          // 二氧化碳下沉與氧氣交換
           if (c.mat === MAT.CO2) {
             const below = grid[y+1][x];
             if (below && below.mat === MAT.OXYGEN && !(below.building && BUILDINGS[below.building.id].airtight)) {
@@ -780,7 +753,7 @@ function stepPhysics(dt) {
 
 /**
  * ============================================================================
- * 5. A* 尋路與複製人 AI 任務調度 (挖掘、建造、拆除、擦水、清掃、生活需求)
+ * 5. A* 尋路與複製人 AI 任務調度
  * ============================================================================
  */
 function isWalkable(x, y) {
@@ -817,7 +790,6 @@ function findPathToTarget(sx, sy, tx, ty, radius = 1.0) {
       const key = `${nx},${ny}`;
       if (visited.has(key)) continue;
       if (!isWalkable(nx, ny)) continue;
-      // 斜向攀爬限制
       if (dx !== 0 && dy !== 0) {
         const curLadder = grid[cur.y][cur.x].building && BUILDINGS[grid[cur.y][cur.x].building.id].climb;
         const nextLadder = grid[ny][nx].building && BUILDINGS[grid[ny][nx].building.id].climb;
@@ -841,7 +813,6 @@ function assignTaskToDupe(d) {
   const sx = Math.round(d.x), sy = Math.round(d.y);
   const isNight = (gameTime % 300) > 240;
 
-  // 優先級 1：缺氧喘氣
   if (d.breath < 45) {
     for (let r = 1; r <= 12; r++) {
       for (let dy = -r; dy <= r; dy++) {
@@ -856,7 +827,6 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 優先級 2：內急尋找廁所
   if (d.bladder > 80) {
     const tPos = findBuildingPos('toilet');
     if (tPos) {
@@ -865,7 +835,6 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 優先級 3：高壓力使用按摩床
   if (d.stress > 65) {
     const mPos = findBuildingPos('massage');
     if (mPos && !isTargetClaimed('MASSAGE', mPos.x, mPos.y, d.id)) {
@@ -874,7 +843,6 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 優先級 4：飢餓進食
   if (d.calories < 1600 && foodKcal >= 800) {
     const table = findBuildingPos('mess_table') || findBuildingPos('pod');
     if (table) {
@@ -883,7 +851,6 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 優先級 5：夜間睡眠
   if (isNight || d.stamina < 20) {
     const bed = findUnclaimedBuilding('bed', d.id);
     if (bed) {
@@ -892,7 +859,6 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 優先級 6：玩家指派任務 (依優先級 10 -> 1 排序，含挖掘、建造、拆除、擦水、清掃)
   const candidates = [];
   const searchR = 36;
   for (let y = Math.max(2, sy - searchR); y <= Math.min(ROWS - 3, sy + searchR); y++) {
@@ -919,7 +885,6 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 清掃搬運地上物資
   const storagePos = findBuildingPos('storage');
   if (storagePos) {
     for (const item of debris) {
@@ -953,7 +918,6 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 優先級 7：缺乏食物時使用微生物搗碎機製作軟泥棒
   if (foodKcal < 4000 && resources.dirt >= 50) {
     const mic = findBuildingPos('microbe');
     if (mic && grid[mic.y][mic.x].building.powered && !isTargetClaimed('COOK', mic.x, mic.y, d.id)) {
@@ -962,14 +926,12 @@ function assignTaskToDupe(d) {
     }
   }
 
-  // 優先級 8：科學研究
   const resPos = findBuildingPos('research');
   if (resPos && grid[resPos.y][resPos.x].building.powered && !isTargetClaimed('RESEARCH', resPos.x, resPos.y, d.id)) {
     const p = findPathToTarget(sx, sy, resPos.x, resPos.y, 0);
     if (p) { d.task = { type: 'RESEARCH', tx: resPos.x, ty: resPos.y, label: '進行科學研究' }; d.path = p; return; }
   }
 
-  // 優先級 9：電力不足時去踩人力發電機
   if (storedBattery < maxBatteryCap * 0.6) {
     const gen = findUnclaimedBuilding('manual_gen', d.id);
     if (gen) {
@@ -1004,7 +966,6 @@ function stepDupes(dt) {
     const gx = Math.round(d.x), gy = Math.round(d.y);
     const cell = grid[gy] && grid[gy][gx];
 
-    // 呼吸與環境檢測
     if (cell && cell.mat === MAT.OXYGEN && cell.mass > 150) {
       d.breath = Math.min(100, d.breath + 25 * dt);
       cell.mass -= 18 * dt;
@@ -1017,7 +978,6 @@ function stepDupes(dt) {
       if (d.breath < 30) d.stress = Math.min(100, d.stress + 3 * dt);
     }
 
-    // 腳踩積水增加壓力
     if (cell && (cell.mat === MAT.WATER || cell.mat === MAT.POLLUTED_WATER)) {
       d.stress = Math.min(100, d.stress + 1.5 * dt);
     }
@@ -1026,17 +986,14 @@ function stepDupes(dt) {
     d.stamina = Math.max(0, d.stamina - 0.35 * dt);
     d.bladder = Math.min(100, d.bladder + 0.4 * dt);
 
-    // 沒有任務時自動派工
     if (!d.task) {
       assignTaskToDupe(d);
-      // 閒置原地放鬆
       if (!d.task) {
         d.stress = Math.max(0, d.stress - 0.5 * dt);
         continue;
       }
     }
 
-    // 沿路徑移動
     if (d.path && d.path.length > 0) {
       const next = d.path[0];
       const dx = next.x - d.x;
@@ -1053,7 +1010,6 @@ function stepDupes(dt) {
       continue;
     }
 
-    // 到達目標點，執行任務動作
     const t = d.task;
     const targetCell = grid[t.ty] && grid[t.ty][t.tx];
     if (!targetCell) { d.task = null; continue; }
@@ -1067,7 +1023,6 @@ function stepDupes(dt) {
       d.workTimer += dt;
       if (d.workTimer >= 2.0) {
         d.bladder = 0; d.workTimer = 0; d.task = null;
-        // 排入連接管道或原地產生污染水
         if (targetCell.pipe) { targetCell.pipeLiquid = MAT.POLLUTED_WATER; targetCell.pipeMass += 120; }
         else { grid[t.ty][t.tx] = createCell(MAT.POLLUTED_WATER, 120, 32); }
       }
@@ -1150,7 +1105,7 @@ function stepDupes(dt) {
 
 /**
  * ============================================================================
- * 6. 工具列互動與指令圈選 (挖掘、取消、拆除、擦水、清掃、優先級、建造)
+ * 6. 工具列互動與指令圈選
  * ============================================================================
  */
 function selectTool(tool) {
@@ -1180,7 +1135,6 @@ function toggleCategory(cat) {
   currentTool = 'BUILD';
   document.getElementById('prio-bar').style.display = 'none';
 
-  // 若切換到管線自動開啟液管圖層，切換到電力開啟電力圖層
   if (cat === 'PLUMBING') setOverlay('PLUMBING');
   else if (cat === 'POWER') setOverlay('POWER');
 
@@ -1286,7 +1240,7 @@ function payCost(cost) {
 
 /**
  * ============================================================================
- * 7. 鏡頭控制、繪圖渲染 (支援 0.12x 全圖縮放與 F1~F6 圖層)
+ * 7. 鏡頭控制與精緻 Q 版小人渲染
  * ============================================================================
  */
 function resizeCanvas() {
@@ -1306,8 +1260,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault();
   followDupeId = null;
   const factor = e.deltaY < 0 ? 1.15 : 0.87;
-  // 允許縮小到 0.12 俯瞰整顆 160x240 小行星，最大放大到 2.5
-  camera.zoom = Math.max(0.12, Math.min(2.5, camera.zoom * factor));
+  camera.zoom = Math.max(0.12, Math.min(2.8, camera.zoom * factor));
 }, { passive: false });
 
 canvas.addEventListener('mousedown', e => {
@@ -1395,7 +1348,6 @@ function render() {
   const startRow = Math.max(0, Math.floor((camera.y - canvas.height / 2 / camera.zoom) / TILE_SIZE));
   const endRow = Math.min(ROWS - 1, Math.ceil((camera.y + canvas.height / 2 / camera.zoom) / TILE_SIZE));
 
-  // 繪製地塊與物質
   for (let y = startRow; y <= endRow; y++) {
     for (let x = startCol; x <= endCol; x++) {
       const c = grid[y][x];
@@ -1413,7 +1365,6 @@ function render() {
         ctx.fillStyle = `rgb(${Math.floor(tNorm * 255)}, 70, ${Math.floor((1 - tNorm) * 255)})`;
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
       } else {
-        // 正常視圖
         if (info.solid) {
           ctx.fillStyle = info.color;
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
@@ -1438,7 +1389,6 @@ function render() {
         }
       }
 
-      // 建築物繪製
       if (c.building) {
         drawBuilding(c.building, px, py);
         if (c.building.deconstruct) {
@@ -1447,7 +1397,6 @@ function render() {
         }
       }
 
-      // 藍圖繪製
       if (c.blueprint) {
         ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
         ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
@@ -1455,7 +1404,6 @@ function render() {
         ctx.strokeRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
       }
 
-      // 電線與液體管道圖層
       if ((c.wire || c.wireBlueprint) && (overlayMode === 'POWER' || camera.zoom > 0.45)) {
         ctx.strokeStyle = c.wire ? '#facc15' : 'rgba(250, 204, 21, 0.4)';
         ctx.lineWidth = 3;
@@ -1475,7 +1423,6 @@ function render() {
         ctx.lineWidth = 1;
       }
 
-      // 指令標記 (挖掘、擦水、優先級)
       if (c.dig) {
         ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
@@ -1494,7 +1441,6 @@ function render() {
     }
   }
 
-  // 繪製地上散落物
   for (const item of debris) {
     if (item.x < startCol || item.x > endCol || item.y < startRow || item.y > endRow) continue;
     const px = item.x * TILE_SIZE + TILE_SIZE / 2;
@@ -1503,26 +1449,188 @@ function render() {
     ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
   }
 
-  // 繪製複製人
+  // 繪製精緻 Klei 風格 Q 版複製人
+  const nowSec = performance.now() * 0.001;
   for (const d of dupes) {
     const px = d.x * TILE_SIZE + TILE_SIZE / 2;
     const py = d.y * TILE_SIZE + TILE_SIZE / 2;
-    // 身體
+    const isMoving = d.path && d.path.length > 0;
+    const isWorking = !isMoving && d.task && ['DIG','BUILD','BUILD_WIRE','BUILD_PIPE','DECONSTRUCT','MOP','COOK','RESEARCH','GENERATE'].includes(d.task.type);
+    const isSleeping = d.task && d.task.type === 'SLEEP';
+
+    if (isMoving) {
+      const dx = d.path[0].x - d.x;
+      if (Math.abs(dx) > 0.02) d.facing = dx >= 0 ? 1 : -1;
+      d.walkCycle += 0.25;
+    } else if (isWorking && d.task) {
+      const dx = d.task.tx - d.x;
+      if (Math.abs(dx) > 0.1) d.facing = dx >= 0 ? 1 : -1;
+      d.walkCycle += 0.35;
+    }
+
+    const bob = isMoving ? Math.abs(Math.sin(d.walkCycle)) * 2.2 : 0;
+    const swing = (isMoving || isWorking) ? Math.sin(d.walkCycle) * 4.5 : 0;
+
+    ctx.save();
+    ctx.translate(px, py - bob);
+
+    // 1. 腳底陰影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12 + bob, 7.5, 2.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. 雙腳與太空靴
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(-5.5 - swing * 0.5, 7, 4.2, 5.5, 2);
+    ctx.roundRect(1.3 + swing * 0.5, 7, 4.2, 5.5, 2);
+    ctx.fill();
+
+    // 3. 背後維生氧氣背包
+    ctx.fillStyle = '#475569';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(d.facing === 1 ? -9.5 : 3.5, -1, 6, 9, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 4. 身體連身太空服與腰帶
     ctx.fillStyle = d.color;
-    ctx.beginPath(); ctx.arc(px, py + 4, 6, 0, Math.PI * 2); ctx.fill();
-    // 頭盔與臉部
+    ctx.beginPath();
+    ctx.roundRect(-6.5, -1, 13, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-6, 5.2, 12, 2);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(-1.5, 4.8, 3, 2.8);
+
+    // 5. 擺動雙手
     ctx.fillStyle = '#fde68a';
-    ctx.beginPath(); ctx.arc(px, py - 5, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-6.5 + swing * 0.4, 3 - (isWorking ? 3 : 0), 2.4, 0, Math.PI * 2);
+    ctx.arc(6.5 - swing * 0.4, 3 - (isWorking ? 3 : 0), 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 工作雷射工具光束
+    if (isWorking) {
+      ctx.strokeStyle = d.task.type === 'DIG' ? '#fbbf24' : '#38bdf8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(d.facing * 6, 0);
+      ctx.lineTo(d.facing * 14, Math.sin(nowSec * 25) * 4);
+      ctx.stroke();
+    }
+
+    // 6. 圓潤 Q 版頭部
+    const headY = -7.5;
+    ctx.fillStyle = '#ffedd5';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, headY, 7.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 7. 專屬精緻髮型與飾品
+    ctx.fillStyle = d.hairColor || '#1e293b';
+    if (d.hairStyle === 'pigtails') {
+      ctx.beginPath();
+      ctx.arc(-7.5, headY - 1, 3.2, 0, Math.PI * 2);
+      ctx.arc(7.5, headY - 1, 3.2, 0, Math.PI * 2);
+      ctx.arc(0, headY - 3.5, 7.4, Math.PI, Math.PI * 2);
+      ctx.fill();
+    } else if (d.hairStyle === 'goggles') {
+      ctx.beginPath();
+      ctx.arc(0, headY - 3.5, 7.5, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(-5.5, headY - 6.8, 4.8, 3.2, 1);
+      ctx.roundRect(0.7, headY - 6.8, 4.8, 3.2, 1);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, headY - 3.2, 7.5, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.lineTo(3, headY - 11.5);
+      ctx.lineTo(0, headY - 8.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 8. 靈動大眼睛、腮紅與動態表情
+    const eyeX = d.facing * 1.4;
+    const isBlinking = Math.sin(nowSec * 2.3 + d.id * 1.7) > 0.96;
+    if (isSleeping || isBlinking) {
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-2.5 + eyeX, headY + 0.5, 1.8, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(2.5 + eyeX, headY + 0.5, 1.8, 0.1, Math.PI - 0.1);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-2.6 + eyeX, headY + 0.3, 1.8, 0, Math.PI * 2);
+      ctx.arc(2.6 + eyeX, headY + 0.3, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-3.1 + eyeX, headY - 0.3, 0.65, 0, Math.PI * 2);
+      ctx.arc(2.1 + eyeX, headY - 0.3, 0.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 粉紅腮紅
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-4.5 + eyeX, headY + 2.4, 1.5, 0.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(4.5 + eyeX, headY + 2.4, 1.5, 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 嘴巴表情
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (d.breath < 45) {
+      ctx.arc(eyeX, headY + 3.4, 1.6, 0, Math.PI * 2);
+    } else if (d.stress > 60) {
+      ctx.arc(eyeX, headY + 4.4, 2.0, Math.PI + 0.3, Math.PI * 2 - 0.3);
+    } else {
+      ctx.arc(eyeX, headY + 2.6, 2.0, 0.2, Math.PI - 0.2);
+    }
+    ctx.stroke();
+
+    // 9. 透明玻璃太空頭盔與反光
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(px, py - 5, 8.5, 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 1;
-    // 名字標籤
+    ctx.beginPath();
+    ctx.arc(0, headY, 9.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, headY, 7.8, Math.PI * 1.15, Math.PI * 1.45);
+    ctx.stroke();
+
+    ctx.restore();
+
     if (camera.zoom > 0.45) {
       ctx.fillStyle = '#f8fafc';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(d.name.split(' ')[0], px, py - 16);
+      ctx.fillText(d.name.split(' ')[0], px, py - 21);
+      if (isSleeping) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('Zzz...', px + 12, py - 15 - (nowSec * 6) % 6);
+      }
       ctx.textAlign = 'left';
     }
   }
@@ -1597,7 +1705,6 @@ function updateHUD() {
   document.getElementById('ui-food').textContent = `${Math.round(foodKcal).toLocaleString()} kcal`;
   document.getElementById('ui-sci').textContent = `${Math.floor(sciencePoints)} pts`;
 
-  // 列印艙狀態
   const podBtn = document.getElementById('btn-pod');
   if (podCooldown <= 0) {
     podBtn.textContent = '🧬 列印艙就緒！';
@@ -1607,7 +1714,6 @@ function updateHUD() {
     podBtn.classList.remove('warn-pulse');
   }
 
-  // 複製人列表
   const dupesDiv = document.getElementById('dupes-list');
   dupesDiv.innerHTML = dupes.map(d => `
     <div class="dupe-row" onclick="followDupeId=${d.id}">
@@ -1624,7 +1730,6 @@ function updateHUD() {
     </div>
   `).join('');
 
-  // 新手生存目標
   const goals = [
     { text: '建造 3 張行軍床供睡眠', done: countBuildings('bed') >= 3 },
     { text: '建造人力發電機與電線', done: countBuildings('manual_gen') >= 1 },
@@ -1638,7 +1743,6 @@ function updateHUD() {
     `<div class="goal-item ${g.done ? 'done' : ''}">${g.done ? '✅' : '⬜'} ${g.text}</div>`
   ).join('');
 
-  // 系統警報
   const alerts = [];
   if (totalPowerDemand > totalPowerGen && storedBattery < 100) alerts.push({ msg: `⚡ 電力不足！需求 ${totalPowerDemand}W > 產出 ${totalPowerGen}W`, type: 'danger' });
   if (foodKcal < 2400) alerts.push({ msg: '🍽️ 食物存量偏低，請建造微生物搗碎機', type: 'danger' });
@@ -1663,6 +1767,8 @@ function openPodModal() {
   if (podCooldown > 0) return;
   const names = ['艾莉 (Ellie)', '諾斯 (Nisbet)', '奧托 (Otto)', '露比 (Ruby)', '史丁奇 (Stinky)'];
   const colors = ['#fb923c', '#a78bfa', '#2dd4bf', '#f87171', '#facc15'];
+  const styles = ['pigtails', 'spiky', 'goggles', 'pigtails', 'spiky'];
+  const hairs = ['#9a3412', '#5b21b6', '#115e59', '#991b1b', '#854d0e'];
   const idx = dupes.length % names.length;
   const optDiv = document.getElementById('recruit-options');
   optDiv.innerHTML = `
@@ -1671,7 +1777,7 @@ function openPodModal() {
         <div style="font-weight:700;color:${colors[idx]};">🧑‍🚀 新複製人：${names[idx]}</div>
         <div style="font-size:11px;color:#94a3b8;">專長：挖掘 +3 / 建造 +2</div>
       </div>
-      <button class="hud-btn active" onclick="recruitDupe('${names[idx]}','${colors[idx]}')">列印招募</button>
+      <button class="hud-btn active" onclick="recruitDupe('${names[idx]}','${colors[idx]}','${styles[idx]}','${hairs[idx]}')">列印招募</button>
     </div>
     <div class="recruit-card">
       <div>
@@ -1686,9 +1792,9 @@ function openPodModal() {
 
 function closePodModal() { document.getElementById('pod-modal').style.display = 'none'; }
 
-function recruitDupe(name, color) {
+function recruitDupe(name, color, style, hair) {
   const pod = findBuildingPos('pod');
-  if (pod) dupes.push(createDupe(dupes.length + 1, name, color, pod.x, pod.y));
+  if (pod) dupes.push(createDupe(dupes.length + 1, name, color, pod.x, pod.y, style, hair));
   podCooldown = 180;
   closePodModal();
 }
