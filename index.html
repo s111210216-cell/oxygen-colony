@@ -87,18 +87,30 @@
 
   /* 右側檢查器與複製人列表 */
   #right-panel {
-    position: fixed; top: 64px; right: 8px; width: 250px;
+    position: fixed; top: 64px; right: 8px; width: 268px;
     display: flex; flex-direction: column; gap: 8px; z-index: 15;
     pointer-events: none;
   }
   .dupe-row {
-    display: flex; flex-direction: column; gap: 3px;
+    display: flex; align-items: center; gap: 8px;
     background: rgba(255,255,255,0.04); padding: 6px 8px; border-radius: 6px;
     margin-bottom: 5px; cursor: pointer; border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
   }
-  .dupe-row:hover { border-color: var(--accent); }
-  .dupe-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
-  .bar-bg { width: 100%; height: 5px; background: #1e293b; border-radius: 3px; overflow: hidden; }
+  .dupe-row:hover { border-color: var(--accent); background: rgba(56,189,248,0.08); }
+  .dupe-row.following { border-color: #f59e0b; background: rgba(245,158,11,0.1); }
+  .dupe-avatar {
+    width: 36px; height: 36px; border-radius: 6px;
+    background: radial-gradient(circle at 50% 35%, #1e293b, #0f172a);
+    border: 1px solid #334155; flex-shrink: 0;
+  }
+  .dupe-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .dupe-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+  .dupe-task-tag {
+    color: #94a3b8; font-size: 10px; font-weight: 400;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95px;
+  }
+  .bar-bg { width: 100%; height: 4px; background: #1e293b; border-radius: 3px; overflow: hidden; }
   .bar-fill { height: 100%; transition: width 0.2s; }
   #inspector-content { font-size: 12px; line-height: 1.55; color: #cbd5e1; font-family: var(--font-mono); }
 
@@ -165,11 +177,11 @@
   }
   .modal-box {
     background: #131a24; border: 1px solid #3b82f6; border-radius: 12px;
-    padding: 20px; width: 460px; max-width: 92vw; box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+    padding: 20px; width: 480px; max-width: 92vw; box-shadow: 0 12px 40px rgba(0,0,0,0.8);
   }
   .recruit-card {
     background: #1e293b; border: 1px solid #334155; border-radius: 8px;
-    padding: 10px 12px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
 </style>
 </head>
@@ -541,20 +553,20 @@ function generateWorld() {
   // 中央列印艙
   grid[spawnY + 2][spawnX].building = { id: 'pod', hp: 100, powered: true, timer: 0 };
 
-  // 生成 3 名精緻 Q 版初始複製人 (含專屬髮型與配色)
+  // 生成 3 名具個性化外觀的 Klei 風格 Q 版複製人
   dupes = [
-    createDupe(1, '米普 (Meep)', '#38bdf8', spawnX - 2, spawnY + 2, 'spiky', '#1e3a8a'),
-    createDupe(2, '琳賽 (Lindsay)', '#f472b6', spawnX + 2, spawnY + 2, 'pigtails', '#be185d'),
-    createDupe(3, '哈羅德 (Harold)', '#4ade80', spawnX + 4, spawnY + 2, 'goggles', '#14532d')
+    createDupe(1, '米普 (Meep)', '#38bdf8', spawnX - 2, spawnY + 2, 'spiky', '#1e3a8a', '#ffedd5', '#0284c7'),
+    createDupe(2, '琳賽 (Lindsay)', '#f472b6', spawnX + 2, spawnY + 2, 'pigtails', '#9d174d', '#fde0c2', '#be185d'),
+    createDupe(3, '哈羅德 (Harold)', '#4ade80', spawnX + 4, spawnY + 2, 'goggles', '#14532d', '#f1c29b', '#15803d')
   ];
 
   camera.x = spawnX * TILE_SIZE;
   camera.y = spawnY * TILE_SIZE;
 }
 
-function createDupe(id, name, color, x, y, hairStyle = 'spiky', hairColor = '#1e293b') {
+function createDupe(id, name, color, x, y, hairStyle = 'spiky', hairColor = '#1e293b', skinTone = '#ffedd5', eyeColor = '#0f172a') {
   return {
-    id, name, color, hairStyle, hairColor,
+    id, name, color, hairStyle, hairColor, skinTone, eyeColor,
     x, y,
     px: x, py: y,
     facing: 1,
@@ -1017,8 +1029,12 @@ function stepDupes(dt) {
     if (t.type === 'BREATHE') {
       if (d.breath > 85) d.task = null;
     } else if (t.type === 'EAT') {
-      if (foodKcal >= 800) { foodKcal -= 800; d.calories = Math.min(4000, d.calories + 1600); }
-      d.task = null;
+      d.workTimer += dt;
+      if (d.workTimer >= 1.2) {
+        if (foodKcal >= 800) { foodKcal -= 800; d.calories = Math.min(4000, d.calories + 1600); }
+        d.workTimer = 0;
+        d.task = null;
+      }
     } else if (t.type === 'USE_TOILET') {
       d.workTimer += dt;
       if (d.workTimer >= 2.0) {
@@ -1240,7 +1256,7 @@ function payCost(cost) {
 
 /**
  * ============================================================================
- * 7. 鏡頭控制與精緻 Q 版小人渲染
+ * 7. 鏡頭控制與高精細 Klei 風格 Q 版複製人渲染系統
  * ============================================================================
  */
 function resizeCanvas() {
@@ -1327,6 +1343,545 @@ function setOverlay(mode) {
     const el = document.getElementById('ov-'+m);
     if (el) el.classList.toggle('active', m === mode);
   });
+}
+
+/**
+ * 顏色明暗輔助工具
+ */
+function shadeHexColor(hex, percent) {
+  const num = parseInt(hex.replace('#', ''), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+  const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+  return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+}
+
+/**
+ * 繪製高精細 Klei 風格複製人 (支援世界主畫布與 UI 頭像雙模式)
+ */
+function drawDuplicant(targetCtx, d, nowSec, isPortrait = false) {
+  const isMoving = !isPortrait && d.path && d.path.length > 0;
+  const isBeamWork = !isPortrait && !isMoving && d.task && ['DIG','BUILD','BUILD_WIRE','BUILD_PIPE','DECONSTRUCT','MOP'].includes(d.task.type);
+  const isStationWork = !isPortrait && !isMoving && d.task && ['COOK','RESEARCH','GENERATE','USE_TOILET','MASSAGE'].includes(d.task.type);
+  const isWorking = isBeamWork || isStationWork;
+  const isEating = !isPortrait && !isMoving && d.task && d.task.type === 'EAT';
+  const isSleeping = !isPortrait && d.task && d.task.type === 'SLEEP';
+
+  const facing = isPortrait ? 1 : d.facing;
+  const bob = isMoving ? Math.abs(Math.sin(d.walkCycle)) * 2.4 : (isPortrait ? 0 : Math.sin(nowSec * 3.2 + d.id) * 0.45);
+  const squashX = isMoving ? 1 + Math.sin(d.walkCycle * 2) * 0.04 : 1;
+  const squashY = isMoving ? 1 - Math.sin(d.walkCycle * 2) * 0.04 : 1;
+  const swing = (isMoving || isWorking) ? Math.sin(d.walkCycle) * 5.2 : 0;
+  const leanAngle = isMoving ? facing * 0.08 : (isBeamWork ? facing * 0.05 : 0);
+
+  targetCtx.save();
+  targetCtx.translate(0, -bob);
+  targetCtx.rotate(leanAngle);
+  targetCtx.scale(squashX, squashY);
+
+  // 1. 腳底陰影與微弱環境光暈 (僅世界模式)
+  if (!isPortrait) {
+    targetCtx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 12.2 + bob, 8.2, 2.8, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // 追蹤選中光環
+    if (followDupeId === d.id) {
+      targetCtx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+      targetCtx.lineWidth = 1.4;
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 12.2 + bob, 11.5, 4.2, 0, 0, Math.PI * 2);
+      targetCtx.stroke();
+    }
+  }
+
+  // 2. 背後維生氧氣背包 (含動態氧氣存量發光條與閃爍天線)
+  if (!isPortrait) {
+    const bpX = facing === 1 ? -10.5 : 4.2;
+    // 天線與頂部警示燈
+    targetCtx.strokeStyle = '#64748b';
+    targetCtx.lineWidth = 1.3;
+    targetCtx.beginPath();
+    targetCtx.moveTo(bpX + 3, -2);
+    targetCtx.lineTo(bpX + 3, -6.5);
+    targetCtx.stroke();
+    const ledOn = Math.sin(nowSec * 5 + d.id) > 0;
+    targetCtx.fillStyle = d.breath < 45 ? (ledOn ? '#ef4444' : '#7f1d1d') : (ledOn ? '#38bdf8' : '#0284c7');
+    targetCtx.beginPath();
+    targetCtx.arc(bpX + 3, -6.8, 1.3, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // 背包金屬外殼
+    targetCtx.fillStyle = '#334155';
+    targetCtx.strokeStyle = '#0f172a';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.roundRect(bpX, -2.2, 6.3, 10.2, 2.2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // 背包氧氣存量發光條
+    const o2Ratio = Math.max(0.1, d.breath / 100);
+    targetCtx.fillStyle = '#0f172a';
+    targetCtx.fillRect(bpX + 1.8, -0.5, 2.6, 6.8);
+    targetCtx.fillStyle = d.breath < 45 ? '#f87171' : '#38bdf8';
+    targetCtx.fillRect(bpX + 2.0, -0.5 + 6.8 * (1 - o2Ratio), 2.2, 6.8 * o2Ratio);
+  }
+
+  // 3. 雙腿與細節太空靴 (僅世界模式)
+  if (!isPortrait) {
+    const leftFootX = -5.6 - swing * 0.55;
+    const rightFootX = 1.2 + swing * 0.55;
+    const leftLift = isMoving ? Math.max(0, Math.sin(d.walkCycle)) * 1.8 : 0;
+    const rightLift = isMoving ? Math.max(0, -Math.sin(d.walkCycle)) * 1.8 : 0;
+
+    // 褲管與護膝
+    targetCtx.fillStyle = '#1e293b';
+    targetCtx.strokeStyle = '#090d16';
+    targetCtx.lineWidth = 1.1;
+    targetCtx.beginPath();
+    targetCtx.roundRect(leftFootX + 0.4, 5.5 - leftLift, 3.6, 3.5, 1.2);
+    targetCtx.roundRect(rightFootX + 0.4, 5.5 - rightLift, 3.6, 3.5, 1.2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // 厚底太空靴與鞋底紋路
+    targetCtx.fillStyle = '#334155';
+    targetCtx.beginPath();
+    targetCtx.roundRect(leftFootX - 0.3, 8.2 - leftLift, 5.0, 4.2, 1.8);
+    targetCtx.roundRect(rightFootX - 0.3, 8.2 - rightLift, 5.0, 4.2, 1.8);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // 鞋頭配色飾條
+    targetCtx.fillStyle = d.color;
+    targetCtx.fillRect(leftFootX + 0.6, 9.2 - leftLift, 3.2, 1.3);
+    targetCtx.fillRect(rightFootX + 0.6, 9.2 - rightLift, 3.2, 1.3);
+  }
+
+  // 4. 身體連身太空服 (立體漸層＋胸前維生徽章＋腰帶扣)
+  const suitDark = shadeHexColor(d.color, -28);
+  const suitLight = shadeHexColor(d.color, 18);
+  const suitGrad = targetCtx.createLinearGradient(-7, -2, 7, 9);
+  suitGrad.addColorStop(0, suitLight);
+  suitGrad.addColorStop(0.55, d.color);
+  suitGrad.addColorStop(1, suitDark);
+
+  targetCtx.fillStyle = suitGrad;
+  targetCtx.strokeStyle = '#0f172a';
+  targetCtx.lineWidth = 1.3;
+  targetCtx.beginPath();
+  targetCtx.roundRect(-7.0, -1.8, 14.0, 10.6, 4.2);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // 肩部深色護墊與衣領縫線
+  targetCtx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+  targetCtx.beginPath();
+  targetCtx.roundRect(-6.8, -1.5, 3.2, 4.2, 1.8);
+  targetCtx.roundRect(3.6, -1.5, 3.2, 4.2, 1.8);
+  targetCtx.fill();
+
+  // 胸前維生控制面板 (兩個微小狀態燈)
+  targetCtx.fillStyle = '#0f172a';
+  targetCtx.beginPath();
+  targetCtx.roundRect(-2.6, 0.6, 5.2, 3.0, 1);
+  targetCtx.fill();
+  targetCtx.fillStyle = '#4ade80';
+  targetCtx.fillRect(-1.7, 1.4, 1.3, 1.3);
+  targetCtx.fillStyle = '#38bdf8';
+  targetCtx.fillRect(0.4, 1.4, 1.3, 1.3);
+
+  // 腰帶與金屬腰帶扣
+  targetCtx.fillStyle = '#0f172a';
+  targetCtx.fillRect(-6.6, 5.4, 13.2, 2.2);
+  targetCtx.fillStyle = '#fbbf24';
+  targetCtx.strokeStyle = '#78350f';
+  targetCtx.lineWidth = 0.8;
+  targetCtx.beginPath();
+  targetCtx.roundRect(-2.0, 4.9, 4.0, 3.2, 0.9);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // 5. 手持工具與雙手 (僅世界模式)
+  if (!isPortrait) {
+    const handY = 2.8 - (isWorking || isEating ? 2.6 : 0);
+    const backHandX = -facing * (6.2 - swing * 0.35);
+    const frontHandX = facing * (6.4 + (isBeamWork ? 1.5 : -swing * 0.35));
+
+    // 後手
+    targetCtx.fillStyle = d.skinTone;
+    targetCtx.strokeStyle = '#1e293b';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.arc(backHandX, handY + 0.5, 2.3, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // 手持 Klei 多功能雷射工具槍 (挖掘/建造/擦水時)
+    if (isBeamWork) {
+      targetCtx.save();
+      targetCtx.translate(frontHandX + facing * 1.2, handY - 0.5);
+      targetCtx.scale(facing, 1);
+      // 槍身
+      targetCtx.fillStyle = '#475569';
+      targetCtx.strokeStyle = '#0f172a';
+      targetCtx.lineWidth = 1.1;
+      targetCtx.beginPath();
+      targetCtx.roundRect(-1.5, -2.2, 7.5, 4.0, 1.2);
+      targetCtx.fill();
+      targetCtx.stroke();
+      // 能量核心條
+      const beamColor = d.task.type === 'DIG' ? '#fbbf24' : (d.task.type === 'MOP' ? '#38bdf8' : '#4ade80');
+      targetCtx.fillStyle = beamColor;
+      targetCtx.fillRect(0.5, -1.1, 3.5, 1.5);
+      targetCtx.restore();
+
+      // 脈衝工作光束與火花粒子
+      const pulseW = 1.6 + Math.sin(nowSec * 30) * 0.6;
+      const tipX = frontHandX + facing * 7.5;
+      const tipY = handY - 0.8;
+      const endX = facing * 17.5;
+      const endY = Math.sin(nowSec * 22) * 3.8;
+      const beamColor = d.task.type === 'DIG' ? '#fbbf24' : (d.task.type === 'MOP' ? '#38bdf8' : '#4ade80');
+
+      targetCtx.strokeStyle = beamColor;
+      targetCtx.lineWidth = pulseW;
+      targetCtx.beginPath();
+      targetCtx.moveTo(tipX, tipY);
+      targetCtx.lineTo(endX, endY);
+      targetCtx.stroke();
+
+      // 端點閃爍火花
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.beginPath();
+      targetCtx.arc(endX, endY, 1.8 + Math.sin(nowSec * 40) * 0.7, 0, Math.PI * 2);
+      targetCtx.fill();
+    } else if (d.task && d.task.type === 'RESEARCH') {
+      // 研究時手持發光數據平板
+      targetCtx.fillStyle = '#1e293b';
+      targetCtx.strokeStyle = '#38bdf8';
+      targetCtx.lineWidth = 1.1;
+      targetCtx.beginPath();
+      targetCtx.roundRect(frontHandX - 1, handY - 4, 4.5, 5.5, 1);
+      targetCtx.fill();
+      targetCtx.stroke();
+    } else if (isEating) {
+      // 進食時手持軟泥營養棒
+      targetCtx.fillStyle = '#a3e635';
+      targetCtx.strokeStyle = '#365314';
+      targetCtx.lineWidth = 1;
+      targetCtx.beginPath();
+      targetCtx.roundRect(frontHandX - 1, handY - 4.2, 3.5, 4.8, 1);
+      targetCtx.fill();
+      targetCtx.stroke();
+    }
+
+    // 前手
+    targetCtx.fillStyle = d.skinTone;
+    targetCtx.strokeStyle = '#1e293b';
+    targetCtx.lineWidth = 1.2;
+    targetCtx.beginPath();
+    targetCtx.arc(frontHandX, handY, 2.4, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+  }
+
+  // 6. 太空頭盔金屬頸環
+  const headY = -8.2;
+  targetCtx.fillStyle = '#94a3b8';
+  targetCtx.strokeStyle = '#1e293b';
+  targetCtx.lineWidth = 1.2;
+  targetCtx.beginPath();
+  targetCtx.roundRect(-6.8, -2.8, 13.6, 2.6, 1.3);
+  targetCtx.fill();
+  targetCtx.stroke();
+  // 頸環鉚釘細節
+  targetCtx.fillStyle = '#475569';
+  targetCtx.fillRect(-4.2, -2.0, 1.2, 1.2);
+  targetCtx.fillRect(0, -2.0, 1.2, 1.2);
+  targetCtx.fillRect(3.0, -2.0, 1.2, 1.2);
+
+  // 7. 後髮層 (在頭部後方營造 2.5D 立體層次)
+  const hColor = d.hairColor || '#1e293b';
+  const hDark = shadeHexColor(hColor, -22);
+  targetCtx.fillStyle = hColor;
+  targetCtx.strokeStyle = '#0f172a';
+  targetCtx.lineWidth = 1.2;
+
+  if (d.hairStyle === 'pigtails') {
+    // 雙馬尾球與髮圈
+    const bounce = Math.sin(d.walkCycle) * 0.8;
+    targetCtx.beginPath();
+    targetCtx.arc(-8.2, headY - 0.5 + bounce, 3.6, 0, Math.PI * 2);
+    targetCtx.arc(8.2, headY - 0.5 - bounce, 3.6, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+    // 紅色髮圈
+    targetCtx.fillStyle = '#f43f5e';
+    targetCtx.fillRect(-6.8, headY - 2.2 + bounce, 2.0, 2.2);
+    targetCtx.fillRect(4.8, headY - 2.2 - bounce, 2.0, 2.2);
+  } else if (d.hairStyle === 'bun') {
+    // 頂部丸子頭
+    targetCtx.beginPath();
+    targetCtx.arc(-1.5, headY - 8.2, 3.8, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+    targetCtx.fillStyle = '#38bdf8';
+    targetCtx.fillRect(-4.2, headY - 6.2, 5.4, 1.6);
+  } else if (d.hairStyle === 'curly') {
+    // 蓬鬆爆炸捲髮底層
+    const puffs = [[-6.5, -4], [6.5, -4], [-5, -7.5], [5, -7.5], [0, -8.5]];
+    for (const [px, py] of puffs) {
+      targetCtx.beginPath();
+      targetCtx.arc(px, headY + py, 3.4, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+    }
+  }
+
+  // 8. 圓潤 Q 版頭部與耳朵
+  // 側邊小耳朵
+  targetCtx.fillStyle = shadeHexColor(d.skinTone, -12);
+  targetCtx.strokeStyle = '#1e293b';
+  targetCtx.lineWidth = 1.2;
+  targetCtx.beginPath();
+  targetCtx.arc(-facing * 7.4, headY + 0.8, 2.1, 0, Math.PI * 2);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // 臉部漸層
+  const skinGrad = targetCtx.createRadialGradient(-2, headY - 2, 1, 0, headY, 8.5);
+  skinGrad.addColorStop(0, shadeHexColor(d.skinTone, 8));
+  skinGrad.addColorStop(1, shadeHexColor(d.skinTone, -10));
+  targetCtx.fillStyle = skinGrad;
+  targetCtx.strokeStyle = '#1e293b';
+  targetCtx.lineWidth = 1.4;
+  targetCtx.beginPath();
+  targetCtx.arc(0, headY, 7.9, 0, Math.PI * 2);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // 9. 前髮瀏海與專屬飾品 (覆蓋額頭營造立體感)
+  targetCtx.fillStyle = hColor;
+  targetCtx.strokeStyle = '#0f172a';
+  targetCtx.lineWidth = 1.2;
+
+  if (d.hairStyle === 'pigtails') {
+    targetCtx.beginPath();
+    targetCtx.arc(0, headY - 2.6, 7.8, Math.PI * 1.05, Math.PI * 1.95);
+    targetCtx.lineTo(3.5, headY - 3.2);
+    targetCtx.lineTo(1.2, headY - 5.2);
+    targetCtx.lineTo(-1.5, headY - 3.0);
+    targetCtx.closePath();
+    targetCtx.fill();
+    targetCtx.stroke();
+  } else if (d.hairStyle === 'goggles') {
+    // 蓬鬆蓋頭＋飛行員護目鏡
+    targetCtx.beginPath();
+    targetCtx.arc(0, headY - 2.8, 7.9, Math.PI * 1.0, Math.PI * 2.0);
+    targetCtx.fill();
+    targetCtx.stroke();
+    // 護目鏡綁帶
+    targetCtx.fillStyle = '#78350f';
+    targetCtx.fillRect(-7.8, headY - 5.6, 15.6, 1.8);
+    // 雙鏡框與反光鏡片
+    const gxOff = facing * 1.2;
+    targetCtx.fillStyle = '#38bdf8';
+    targetCtx.strokeStyle = '#d97706';
+    targetCtx.lineWidth = 1.4;
+    targetCtx.beginPath();
+    targetCtx.roundRect(-5.6 + gxOff, headY - 7.2, 4.9, 3.6, 1.3);
+    targetCtx.roundRect(0.6 + gxOff, headY - 7.2, 4.9, 3.6, 1.3);
+    targetCtx.fill();
+    targetCtx.stroke();
+    // 鏡片斜向高光
+    targetCtx.strokeStyle = '#ffffff';
+    targetCtx.lineWidth = 0.9;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-4.6 + gxOff, headY - 4.5);
+    targetCtx.lineTo(-2.5 + gxOff, headY - 6.4);
+    targetCtx.moveTo(1.6 + gxOff, headY - 4.5);
+    targetCtx.lineTo(3.7 + gxOff, headY - 6.4);
+    targetCtx.stroke();
+  } else if (d.hairStyle === 'pompadour') {
+    // 復古飛機頭
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7.5, headY - 2.5);
+    targetCtx.quadraticCurveTo(-7.0, headY - 10.5, 4.5, headY - 11.2);
+    targetCtx.quadraticCurveTo(9.2, headY - 9.5, 7.2, headY - 3.5);
+    targetCtx.quadraticCurveTo(1.5, headY - 5.8, -7.5, headY - 2.5);
+    targetCtx.fill();
+    targetCtx.stroke();
+  } else if (d.hairStyle === 'bun' || d.hairStyle === 'curly') {
+    targetCtx.beginPath();
+    targetCtx.arc(0, headY - 2.8, 7.8, Math.PI * 1.05, Math.PI * 1.95);
+    targetCtx.quadraticCurveTo(0, headY - 4.5, -7.4, headY - 2.8);
+    targetCtx.fill();
+    targetCtx.stroke();
+  } else {
+    // 經典亂翹刺蝟頭 (Meep 風格)
+    targetCtx.beginPath();
+    targetCtx.arc(0, headY - 2.6, 7.8, Math.PI * 1.0, Math.PI * 2.0);
+    targetCtx.lineTo(5.8, headY - 9.8);
+    targetCtx.lineTo(2.4, headY - 7.8);
+    targetCtx.lineTo(0.2, headY - 11.8);
+    targetCtx.lineTo(-2.5, headY - 8.2);
+    targetCtx.lineTo(-5.5, headY - 10.2);
+    targetCtx.closePath();
+    targetCtx.fill();
+    targetCtx.stroke();
+  }
+
+  // 10. 靈動大眼睛、動態眉毛、腮紅與多變表情
+  const eyeX = facing * 1.5;
+  const isBlinking = !isPortrait && Math.sin(nowSec * 2.3 + d.id * 1.7) > 0.96;
+
+  // 動態眉毛 (隨壓力/工作/缺氧改變角度)
+  targetCtx.strokeStyle = hDark;
+  targetCtx.lineWidth = 1.4;
+  targetCtx.lineCap = 'round';
+  targetCtx.beginPath();
+  if (d.breath < 45 || d.stress > 60) {
+    // 八字擔憂/委屈眉
+    targetCtx.moveTo(-4.4 + eyeX, headY - 1.6);
+    targetCtx.lineTo(-1.3 + eyeX, headY - 2.6);
+    targetCtx.moveTo(1.3 + eyeX, headY - 2.6);
+    targetCtx.lineTo(4.4 + eyeX, headY - 1.6);
+  } else if (isWorking) {
+    // 專注認真眉
+    targetCtx.moveTo(-4.4 + eyeX, headY - 2.5);
+    targetCtx.lineTo(-1.2 + eyeX, headY - 1.7);
+    targetCtx.moveTo(1.2 + eyeX, headY - 1.7);
+    targetCtx.lineTo(4.4 + eyeX, headY - 2.5);
+  } else {
+    // 放鬆弧形眉
+    targetCtx.moveTo(-4.3 + eyeX, headY - 2.2);
+    targetCtx.quadraticCurveTo(-2.8 + eyeX, headY - 3.1, -1.3 + eyeX, headY - 2.2);
+    targetCtx.moveTo(1.3 + eyeX, headY - 2.2);
+    targetCtx.quadraticCurveTo(2.8 + eyeX, headY - 3.1, 4.3 + eyeX, headY - 2.2);
+  }
+  targetCtx.stroke();
+
+  if (isSleeping || isBlinking) {
+    targetCtx.strokeStyle = '#1e293b';
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath();
+    targetCtx.arc(-2.6 + eyeX, headY + 0.5, 1.9, 0.15, Math.PI - 0.15);
+    targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.arc(2.6 + eyeX, headY + 0.5, 1.9, 0.15, Math.PI - 0.15);
+    targetCtx.stroke();
+  } else {
+    // 眼白外圈
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath();
+    targetCtx.arc(-2.7 + eyeX, headY + 0.3, 2.2, 0, Math.PI * 2);
+    targetCtx.arc(2.7 + eyeX, headY + 0.3, 2.2, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // 瞳孔與虹膜
+    targetCtx.fillStyle = d.eyeColor || '#0f172a';
+    targetCtx.beginPath();
+    targetCtx.arc(-2.6 + eyeX, headY + 0.3, 1.55, 0, Math.PI * 2);
+    targetCtx.arc(2.8 + eyeX, headY + 0.3, 1.55, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // 雙層眼神高光
+    targetCtx.fillStyle = '#ffffff';
+    targetCtx.beginPath();
+    targetCtx.arc(-3.1 + eyeX, headY - 0.3, 0.7, 0, Math.PI * 2);
+    targetCtx.arc(2.3 + eyeX, headY - 0.3, 0.7, 0, Math.PI * 2);
+    targetCtx.arc(-2.1 + eyeX, headY + 0.8, 0.35, 0, Math.PI * 2);
+    targetCtx.arc(3.3 + eyeX, headY + 0.8, 0.35, 0, Math.PI * 2);
+    targetCtx.fill();
+  }
+
+  // 粉紅腮紅
+  targetCtx.fillStyle = 'rgba(244, 114, 182, 0.48)';
+  targetCtx.beginPath();
+  targetCtx.ellipse(-4.6 + eyeX, headY + 2.5, 1.6, 0.95, 0, 0, Math.PI * 2);
+  targetCtx.ellipse(4.6 + eyeX, headY + 2.5, 1.6, 0.95, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  // 嘴巴表情
+  targetCtx.strokeStyle = '#7c2d12';
+  targetCtx.lineWidth = 1.25;
+  if (d.breath < 45) {
+    // 缺氧張大 O 型嘴 + 額頭冷汗
+    targetCtx.fillStyle = '#991b1b';
+    targetCtx.beginPath();
+    targetCtx.arc(eyeX, headY + 3.5, 1.6, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    targetCtx.fillStyle = '#38bdf8';
+    targetCtx.beginPath();
+    targetCtx.arc(-facing * 5.2, headY - 1.5 + (nowSec * 4) % 2, 1.1, 0, Math.PI * 2);
+    targetCtx.fill();
+  } else if (d.stress > 60) {
+    // 高壓委屈波浪嘴
+    targetCtx.beginPath();
+    targetCtx.arc(eyeX, headY + 4.7, 2.0, Math.PI + 0.25, Math.PI * 2 - 0.25);
+    targetCtx.stroke();
+  } else if (isEating) {
+    // 開心嚼食嘴
+    targetCtx.fillStyle = '#be123c';
+    targetCtx.beginPath();
+    targetCtx.arc(eyeX, headY + 3.2, 1.5, 0, Math.PI);
+    targetCtx.fill();
+  } else {
+    // 元氣微笑
+    targetCtx.beginPath();
+    targetCtx.arc(eyeX, headY + 2.6, 2.1, 0.18, Math.PI - 0.18);
+    targetCtx.stroke();
+  }
+
+  // 11. 3D 質感透明玻璃太空頭盔與雙重反光
+  targetCtx.fillStyle = 'rgba(186, 230, 253, 0.11)';
+  targetCtx.beginPath();
+  targetCtx.arc(0, headY - 0.2, 10.1, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  targetCtx.strokeStyle = 'rgba(186, 230, 253, 0.88)';
+  targetCtx.lineWidth = 1.55;
+  targetCtx.beginPath();
+  targetCtx.arc(0, headY - 0.2, 10.1, 0, Math.PI * 2);
+  targetCtx.stroke();
+
+  // 頭盔左上主高光弧線與右下邊緣反光
+  targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+  targetCtx.lineWidth = 1.3;
+  targetCtx.beginPath();
+  targetCtx.arc(0, headY - 0.2, 8.2, Math.PI * 1.15, Math.PI * 1.48);
+  targetCtx.stroke();
+
+  targetCtx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+  targetCtx.lineWidth = 1.0;
+  targetCtx.beginPath();
+  targetCtx.arc(0, headY - 0.2, 8.4, Math.PI * 0.15, Math.PI * 0.35);
+  targetCtx.stroke();
+
+  targetCtx.restore();
+}
+
+/**
+ * 在 HUD 或列印艙的小型 Canvas 上渲染複製人頭像
+ */
+function renderDupePortrait(canvasEl, dupeData) {
+  if (!canvasEl) return;
+  const pCtx = canvasEl.getContext('2d');
+  const w = canvasEl.width;
+  const h = canvasEl.height;
+  pCtx.clearRect(0, 0, w, h);
+  pCtx.save();
+  pCtx.translate(w / 2, h * 0.66);
+  const scale = w / 28;
+  pCtx.scale(scale, scale);
+  drawDuplicant(pCtx, dupeData, performance.now() * 0.001, true);
+  pCtx.restore();
 }
 
 function render() {
@@ -1449,7 +2004,7 @@ function render() {
     ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
   }
 
-  // 繪製精緻 Klei 風格 Q 版複製人
+  // 繪製高精細 Klei 風格 Q 版複製人
   const nowSec = performance.now() * 0.001;
   for (const d of dupes) {
     const px = d.x * TILE_SIZE + TILE_SIZE / 2;
@@ -1461,175 +2016,41 @@ function render() {
     if (isMoving) {
       const dx = d.path[0].x - d.x;
       if (Math.abs(dx) > 0.02) d.facing = dx >= 0 ? 1 : -1;
-      d.walkCycle += 0.25;
+      d.walkCycle += 0.26;
     } else if (isWorking && d.task) {
       const dx = d.task.tx - d.x;
       if (Math.abs(dx) > 0.1) d.facing = dx >= 0 ? 1 : -1;
       d.walkCycle += 0.35;
     }
 
-    const bob = isMoving ? Math.abs(Math.sin(d.walkCycle)) * 2.2 : 0;
-    const swing = (isMoving || isWorking) ? Math.sin(d.walkCycle) * 4.5 : 0;
-
     ctx.save();
-    ctx.translate(px, py - bob);
-
-    // 1. 腳底陰影
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-    ctx.beginPath();
-    ctx.ellipse(0, 12 + bob, 7.5, 2.6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 2. 雙腳與太空靴
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.roundRect(-5.5 - swing * 0.5, 7, 4.2, 5.5, 2);
-    ctx.roundRect(1.3 + swing * 0.5, 7, 4.2, 5.5, 2);
-    ctx.fill();
-
-    // 3. 背後維生氧氣背包
-    ctx.fillStyle = '#475569';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.roundRect(d.facing === 1 ? -9.5 : 3.5, -1, 6, 9, 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // 4. 身體連身太空服與腰帶
-    ctx.fillStyle = d.color;
-    ctx.beginPath();
-    ctx.roundRect(-6.5, -1, 13, 10, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-6, 5.2, 12, 2);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(-1.5, 4.8, 3, 2.8);
-
-    // 5. 擺動雙手
-    ctx.fillStyle = '#fde68a';
-    ctx.beginPath();
-    ctx.arc(-6.5 + swing * 0.4, 3 - (isWorking ? 3 : 0), 2.4, 0, Math.PI * 2);
-    ctx.arc(6.5 - swing * 0.4, 3 - (isWorking ? 3 : 0), 2.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // 工作雷射工具光束
-    if (isWorking) {
-      ctx.strokeStyle = d.task.type === 'DIG' ? '#fbbf24' : '#38bdf8';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(d.facing * 6, 0);
-      ctx.lineTo(d.facing * 14, Math.sin(nowSec * 25) * 4);
-      ctx.stroke();
-    }
-
-    // 6. 圓潤 Q 版頭部
-    const headY = -7.5;
-    ctx.fillStyle = '#ffedd5';
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, headY, 7.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // 7. 專屬精緻髮型與飾品
-    ctx.fillStyle = d.hairColor || '#1e293b';
-    if (d.hairStyle === 'pigtails') {
-      ctx.beginPath();
-      ctx.arc(-7.5, headY - 1, 3.2, 0, Math.PI * 2);
-      ctx.arc(7.5, headY - 1, 3.2, 0, Math.PI * 2);
-      ctx.arc(0, headY - 3.5, 7.4, Math.PI, Math.PI * 2);
-      ctx.fill();
-    } else if (d.hairStyle === 'goggles') {
-      ctx.beginPath();
-      ctx.arc(0, headY - 3.5, 7.5, Math.PI, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#38bdf8';
-      ctx.strokeStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.roundRect(-5.5, headY - 6.8, 4.8, 3.2, 1);
-      ctx.roundRect(0.7, headY - 6.8, 4.8, 3.2, 1);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(0, headY - 3.2, 7.5, Math.PI * 0.95, Math.PI * 2.05);
-      ctx.lineTo(3, headY - 11.5);
-      ctx.lineTo(0, headY - 8.5);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // 8. 靈動大眼睛、腮紅與動態表情
-    const eyeX = d.facing * 1.4;
-    const isBlinking = Math.sin(nowSec * 2.3 + d.id * 1.7) > 0.96;
-    if (isSleeping || isBlinking) {
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(-2.5 + eyeX, headY + 0.5, 1.8, 0.1, Math.PI - 0.1);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(2.5 + eyeX, headY + 0.5, 1.8, 0.1, Math.PI - 0.1);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(-2.6 + eyeX, headY + 0.3, 1.8, 0, Math.PI * 2);
-      ctx.arc(2.6 + eyeX, headY + 0.3, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-3.1 + eyeX, headY - 0.3, 0.65, 0, Math.PI * 2);
-      ctx.arc(2.1 + eyeX, headY - 0.3, 0.65, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 粉紅腮紅
-    ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
-    ctx.beginPath();
-    ctx.ellipse(-4.5 + eyeX, headY + 2.4, 1.5, 0.9, 0, 0, Math.PI * 2);
-    ctx.ellipse(4.5 + eyeX, headY + 2.4, 1.5, 0.9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 嘴巴表情
-    ctx.strokeStyle = '#7c2d12';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    if (d.breath < 45) {
-      ctx.arc(eyeX, headY + 3.4, 1.6, 0, Math.PI * 2);
-    } else if (d.stress > 60) {
-      ctx.arc(eyeX, headY + 4.4, 2.0, Math.PI + 0.3, Math.PI * 2 - 0.3);
-    } else {
-      ctx.arc(eyeX, headY + 2.6, 2.0, 0.2, Math.PI - 0.2);
-    }
-    ctx.stroke();
-
-    // 9. 透明玻璃太空頭盔與反光
-    ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, headY, 9.6, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(0, headY, 7.8, Math.PI * 1.15, Math.PI * 1.45);
-    ctx.stroke();
-
+    ctx.translate(px, py);
+    drawDuplicant(ctx, d, nowSec, false);
     ctx.restore();
 
-    if (camera.zoom > 0.45) {
-      ctx.fillStyle = '#f8fafc';
+    if (camera.zoom > 0.42) {
+      const shortName = d.name.split(' ')[0];
       ctx.font = 'bold 10px sans-serif';
+      const tw = ctx.measureText(shortName).width;
+      // 名字半透明膠囊底框，提升辨識度
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(px - tw / 2 - 4, py - 31, tw + 8, 13, 4);
+      ctx.fill();
+
+      ctx.fillStyle = d.color;
       ctx.textAlign = 'center';
-      ctx.fillText(d.name.split(' ')[0], px, py - 21);
+      ctx.fillText(shortName, px, py - 21.5);
+
       if (isSleeping) {
+        const floatY = (nowSec * 8) % 8;
         ctx.fillStyle = '#38bdf8';
-        ctx.fillText('Zzz...', px + 12, py - 15 - (nowSec * 6) % 6);
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('Zzz', px + 13, py - 15 - floatY);
+      } else if (d.stress > 65) {
+        ctx.fillStyle = '#f43f5e';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('💢', px + 13, py - 17 - Math.sin(nowSec * 6) * 2);
       }
       ctx.textAlign = 'left';
     }
@@ -1716,19 +2137,26 @@ function updateHUD() {
 
   const dupesDiv = document.getElementById('dupes-list');
   dupesDiv.innerHTML = dupes.map(d => `
-    <div class="dupe-row" onclick="followDupeId=${d.id}">
-      <div class="dupe-header">
-        <span style="color:${d.color};">${d.name}</span>
-        <span style="color:#94a3b8;font-size:10px;">${d.task ? d.task.label : '閒置'}</span>
-      </div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${d.breath}%;background:#38bdf8;"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;">
-        <span>氧:${Math.round(d.breath)}%</span>
-        <span>壓:${Math.round(d.stress)}%</span>
-        <span>飽:${Math.round(d.calories)}</span>
+    <div class="dupe-row ${followDupeId === d.id ? 'following' : ''}" onclick="followDupeId=${d.id}">
+      <canvas class="dupe-avatar" id="avatar-dupe-${d.id}" width="72" height="72"></canvas>
+      <div class="dupe-info">
+        <div class="dupe-header">
+          <span style="color:${d.color};">${d.name.split(' ')[0]}</span>
+          <span class="dupe-task-tag">${d.task ? d.task.label : '閒置'}</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${d.breath}%;background:${d.breath < 45 ? '#ef4444' : '#38bdf8'};"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;">
+          <span>氧:${Math.round(d.breath)}%</span>
+          <span>壓:${Math.round(d.stress)}%</span>
+          <span>飽:${Math.round(d.calories)}</span>
+        </div>
       </div>
     </div>
   `).join('');
+
+  for (const d of dupes) {
+    renderDupePortrait(document.getElementById(`avatar-dupe-${d.id}`), d);
+  }
 
   const goals = [
     { text: '建造 3 張行軍床供睡眠', done: countBuildings('bed') >= 3 },
@@ -1763,21 +2191,29 @@ function countBuildings(id) {
   return n;
 }
 
+const RECRUIT_ROSTER = [
+  { name: '艾莉 (Ellie)', color: '#fb923c', style: 'bun', hair: '#9a3412', skin: '#ffedd5', eye: '#7c2d12', trait: '專長：烹飪 +3 / 農業 +2' },
+  { name: '諾斯 (Nisbet)', color: '#a78bfa', style: 'pompadour', hair: '#4c1d95', skin: '#fde0c2', eye: '#4c1d95', trait: '專長：挖掘 +3 / 建造 +2' },
+  { name: '奧托 (Otto)', color: '#2dd4bf', style: 'goggles', hair: '#115e59', skin: '#f3c69f', eye: '#0f766e', trait: '專長：機械 +3 / 科研 +2' },
+  { name: '露比 (Ruby)', color: '#f87171', style: 'curly', hair: '#7f1d1d', skin: '#d99b72', eye: '#7f1d1d', trait: '專長：醫療 +3 / 藝術 +2' },
+  { name: '史丁奇 (Stinky)', color: '#facc15', style: 'spiky', hair: '#713f12', skin: '#fde0c2', eye: '#854d0e', trait: '專長：搬運 +4 / 力量 +2' }
+];
+
 function openPodModal() {
   if (podCooldown > 0) return;
-  const names = ['艾莉 (Ellie)', '諾斯 (Nisbet)', '奧托 (Otto)', '露比 (Ruby)', '史丁奇 (Stinky)'];
-  const colors = ['#fb923c', '#a78bfa', '#2dd4bf', '#f87171', '#facc15'];
-  const styles = ['pigtails', 'spiky', 'goggles', 'pigtails', 'spiky'];
-  const hairs = ['#9a3412', '#5b21b6', '#115e59', '#991b1b', '#854d0e'];
-  const idx = dupes.length % names.length;
+  const idx = dupes.length % RECRUIT_ROSTER.length;
+  const cand = RECRUIT_ROSTER[idx];
   const optDiv = document.getElementById('recruit-options');
   optDiv.innerHTML = `
     <div class="recruit-card">
-      <div>
-        <div style="font-weight:700;color:${colors[idx]};">🧑‍🚀 新複製人：${names[idx]}</div>
-        <div style="font-size:11px;color:#94a3b8;">專長：挖掘 +3 / 建造 +2</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <canvas id="pod-recruit-avatar" width="104" height="104" style="width:52px;height:52px;border-radius:8px;background:#0f172a;border:1px solid #334155;"></canvas>
+        <div>
+          <div style="font-weight:700;color:${cand.color};">🧑‍🚀 新複製人：${cand.name}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${cand.trait}</div>
+        </div>
       </div>
-      <button class="hud-btn active" onclick="recruitDupe('${names[idx]}','${colors[idx]}','${styles[idx]}','${hairs[idx]}')">列印招募</button>
+      <button class="hud-btn active" onclick="recruitDupe(${idx})">列印招募</button>
     </div>
     <div class="recruit-card">
       <div>
@@ -1788,13 +2224,18 @@ function openPodModal() {
     </div>
   `;
   document.getElementById('pod-modal').style.display = 'flex';
+  const previewDupe = createDupe(999, cand.name, cand.color, 0, 0, cand.style, cand.hair, cand.skin, cand.eye);
+  renderDupePortrait(document.getElementById('pod-recruit-avatar'), previewDupe);
 }
 
 function closePodModal() { document.getElementById('pod-modal').style.display = 'none'; }
 
-function recruitDupe(name, color, style, hair) {
+function recruitDupe(idx) {
+  const cand = RECRUIT_ROSTER[idx];
   const pod = findBuildingPos('pod');
-  if (pod) dupes.push(createDupe(dupes.length + 1, name, color, pod.x, pod.y, style, hair));
+  if (pod && cand) {
+    dupes.push(createDupe(dupes.length + 1, cand.name, cand.color, pod.x, pod.y, cand.style, cand.hair, cand.skin, cand.eye));
+  }
   podCooldown = 180;
   closePodModal();
 }
