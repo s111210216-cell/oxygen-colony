@@ -1522,6 +1522,8 @@ function drawDuplicant(targetCtx, d, nowSec, isPortrait = false) {
 
     // 手持 Klei 多功能雷射工具槍 (挖掘/建造/擦水時)
     if (isBeamWork) {
+      const beamColor = d.task.type === 'DIG' ? '#fbbf24' : (d.task.type === 'MOP' ? '#38bdf8' : '#4ade80');
+
       targetCtx.save();
       targetCtx.translate(frontHandX + facing * 1.2, handY - 0.5);
       targetCtx.scale(facing, 1);
@@ -1534,7 +1536,6 @@ function drawDuplicant(targetCtx, d, nowSec, isPortrait = false) {
       targetCtx.fill();
       targetCtx.stroke();
       // 能量核心條
-      const beamColor = d.task.type === 'DIG' ? '#fbbf24' : (d.task.type === 'MOP' ? '#38bdf8' : '#4ade80');
       targetCtx.fillStyle = beamColor;
       targetCtx.fillRect(0.5, -1.1, 3.5, 1.5);
       targetCtx.restore();
@@ -1545,7 +1546,6 @@ function drawDuplicant(targetCtx, d, nowSec, isPortrait = false) {
       const tipY = handY - 0.8;
       const endX = facing * 17.5;
       const endY = Math.sin(nowSec * 22) * 3.8;
-      const beamColor = d.task.type === 'DIG' ? '#fbbf24' : (d.task.type === 'MOP' ? '#38bdf8' : '#4ade80');
 
       targetCtx.strokeStyle = beamColor;
       targetCtx.lineWidth = pulseW;
@@ -1643,7 +1643,6 @@ function drawDuplicant(targetCtx, d, nowSec, isPortrait = false) {
   }
 
   // 8. 圓潤 Q 版頭部與耳朵
-  // 側邊小耳朵
   targetCtx.fillStyle = shadeHexColor(d.skinTone, -12);
   targetCtx.strokeStyle = '#1e293b';
   targetCtx.lineWidth = 1.2;
