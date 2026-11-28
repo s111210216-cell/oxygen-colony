@@ -2023,10 +2023,7 @@
     BUILD: bp ? `建造 ${BUILDINGS[bp.id].name}` : '協助建造',
     DIG: `挖掘 ${MAT_INFO[grid[cand.y][cand.x].mat].name}`
   };
-  d.task = { type: cand.type, tx: cand.x, ty: cand.y, label: labels[cand.type] };
-  d.path = p;
-  return;
-}
+  
           d.task = { type: cand.type, tx: cand.x, ty: cand.y, label: labels[cand.type] };
           d.path = p;
           return;
