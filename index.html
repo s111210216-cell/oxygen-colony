@@ -3,22 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>噠噠特工</title>
-
-  <!-- iOS Safari 加入主畫面 (PWA Standalone) 專用標籤 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="噠噠特工" />
   <meta name="theme-color" content="#0f172a" />
-
-  <!-- 動態生成蘋果桌面圖示與 Manifest 佔位標籤 -->
+  <title>噠噠特工 - 電腦滿屏與手機雙模版</title>
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <link id="favicon-icon" rel="icon" type="image/png" href="" />
-  <link id="pwa-manifest" rel="manifest" href="" />
-
+  <link id="manifest-link" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-
   <style>
     * {
       box-sizing: border-box;
@@ -35,80 +28,103 @@
       height: 100dvh;
       overflow: hidden;
       background-color: #090d16;
+      color: #f8fafc;
       touch-action: none;
     }
 
-    /* 手機直向主容器，電腦瀏覽器上自動置中並呈現精緻街機外框 */
-    #app-shell {
+    /* 手機版預設直向滿版；電腦版 (>= 768px) 解除窄框限制，全面滿屏展開 */
+    #app-root {
       position: relative;
       width: 100%;
       height: 100dvh;
-      max-width: 480px;
-      margin: 0 auto;
-      background: #0f172a;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.92);
-    }
-
-    @media (min-width: 500px) {
-      #app-shell {
-        border-left: 3px solid #1e293b;
-        border-right: 3px solid #1e293b;
-      }
+      background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 65%, #090d16 100%);
+      overflow: hidden;
     }
 
     .safe-top {
-      padding-top: max(8px, env(safe-area-inset-top));
+      padding-top: max(10px, env(safe-area-inset-top));
     }
 
     .safe-bottom {
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
 
-    /* 卡通軍事風粗框立體卡片與按鈕 */
-    .cartoon-card {
-      border: 3px solid #090d16;
+    /* 電腦版寬螢幕大廳容器自適應 */
+    .lobby-container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 768px) {
+      .lobby-container {
+        max-width: 1080px;
+      }
+      .pc-equip-grid {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .pc-shop-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .pc-talent-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .pc-skill-cards {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+        max-width: 960px !important;
+      }
+    }
+
+    /* 街機粗框立體卡片與按鈕 */
+    .arcade-card {
+      border: 2.5px solid #090d16;
       box-shadow: 0 4px 0 #090d16;
       border-radius: 16px;
     }
 
-    .cartoon-btn {
-      border: 3px solid #090d16;
+    .arcade-btn {
+      border: 2.5px solid #090d16;
       box-shadow: 0 4px 0 #090d16;
       border-radius: 14px;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.12s ease;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
     }
 
-    .cartoon-btn:active:not(:disabled) {
+    .arcade-btn:active:not(:disabled) {
       transform: translateY(3px);
       box-shadow: 0 1px 0 #090d16;
     }
 
-    /* 手把 / 鍵盤聚焦選中金色外框 */
-    .gamepad-focus {
-      outline: 3px solid #facc15 !important;
-      outline-offset: 2px;
-      transform: scale(1.02);
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.75), 0 4px 0 #090d16 !important;
+    .arcade-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
     }
 
-    .text-outline {
+    /* 手把/鍵盤選中游標發光框 */
+    .cursor-selected {
+      outline: 3.5px solid #facc15 !important;
+      outline-offset: 2px;
+      transform: scale(1.025);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.85), 0 4px 0 #090d16 !important;
+    }
+
+    .text-stroke {
       text-shadow:
         -1.5px -1.5px 0 #090d16,
          1.5px -1.5px 0 #090d16,
         -1.5px  1.5px 0 #090d16,
          1.5px  1.5px 0 #090d16,
          0px    3px   0 #090d16;
-    }
-
-    .text-outline-sm {
-      text-shadow:
-        -1px -1px 0 #090d16,
-         1px -1px 0 #090d16,
-        -1px  1px 0 #090d16,
-         1px  1px 0 #090d16;
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -119,3570 +135,914 @@
       scrollbar-width: none;
     }
 
-    @keyframes evoGlow {
+    @keyframes evoPulse {
       0%, 100% { box-shadow: 0 0 14px #facc15, 0 4px 0 #090d16; border-color: #fde047; }
-      50% { box-shadow: 0 0 26px #ef4444, 0 4px 0 #090d16; border-color: #f87171; }
+      50% { box-shadow: 0 0 28px #ef4444, 0 4px 0 #090d16; border-color: #f87171; }
     }
-    .evo-card {
-      animation: evoGlow 1.15s infinite ease-in-out;
+    .evo-glow {
+      animation: evoPulse 1.1s infinite ease-in-out;
     }
 
-    @keyframes pulseScale {
+    @keyframes slotFlash {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.025); }
+      50% { transform: scale(1.06); }
     }
-    .pulse-btn {
-      animation: pulseScale 1.8s infinite ease-in-out;
-    }
-
-    @keyframes savePulse {
-      0% { background-color: rgba(16, 185, 129, 0.35); border-color: #34d399; }
-      100% { background-color: rgba(15, 23, 42, 0.9); border-color: #334155; }
-    }
-    .save-flash {
-      animation: savePulse 0.9s ease-out;
-    }
-
-    @keyframes bossWarnFlash {
-      0%, 100% { opacity: 0.25; }
-      50% { opacity: 0.95; }
-    }
-    .boss-warning-anim {
-      animation: bossWarnFlash 0.5s infinite;
+    .slot-spinning {
+      animation: slotFlash 0.16s infinite;
     }
   </style>
 </head>
 <body>
-  <div id="app-shell">
-    <!-- ==================== 大廳與五大系統分頁 ==================== -->
-    <div id="lobby-view" class="flex flex-col w-full h-full bg-gradient-to-b from-slate-900 via-slate-800 to-slate-950 text-white">
-      
-      <!-- 頂部狀態列：貨幣、手把連線燈、自動存檔指示燈、設定按鈕 -->
-      <header class="safe-top px-3 pb-2 bg-slate-950/95 border-b-4 border-black z-20 shrink-0">
-        <!-- 第一排：體力 / 金幣 / 鑽石 / 設定 -->
-        <div class="flex items-center justify-between gap-1.5 mb-1.5">
-          <div class="flex items-center bg-slate-800 border-2 border-black rounded-full px-2.5 py-1 text-xs font-black">
-            <span class="text-yellow-400 mr-1">⚡</span>
-            <span id="ui-energy">30/30</span>
-          </div>
-          <div class="flex items-center bg-slate-800 border-2 border-black rounded-full px-2.5 py-1 text-xs font-black">
-            <span class="text-amber-400 mr-1">🪙</span>
-            <span id="ui-gold">1,500</span>
-          </div>
-          <div class="flex items-center bg-slate-800 border-2 border-black rounded-full px-2.5 py-1 text-xs font-black">
-            <span class="text-cyan-400 mr-1">💎</span>
-            <span id="ui-gems">320</span>
-          </div>
-          <button id="btn-open-settings" class="bg-slate-700 hover:bg-slate-600 border-2 border-black rounded-full w-8 h-8 flex items-center justify-center text-sm active:scale-95" title="手把按鍵說明、存檔備份與設定">
-            ⚙️
-          </button>
-        </div>
+  <div id="app-root">
+    <!-- ==================== 1. 大廳與五大系統視圖 ==================== -->
+    <div id="lobby-screen" class="flex flex-col w-full h-full">
+      <!-- 頂部狀態列 -->
+      <header class="safe-top bg-slate-950/95 border-b-4 border-black px-3 pb-2 z-20 shrink-0">
+        <div class="lobby-container space-y-1.5">
+          <!-- 第一排：體力 / 金幣 / 鑽石 / 功能按鈕 -->
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="flex items-center bg-slate-800 border-2 border-black rounded-full px-2.5 py-1 text-xs font-black">
+                <span class="mr-1">⚡</span><span id="ui-energy">30/30</span>
+              </div>
+              <div class="flex items-center bg-slate-800 border-2 border-black rounded-full px-2.5 py-1 text-xs font-black text-amber-300">
+                <span class="mr-1">🪙</span><span id="ui-gold">1,000</span>
+              </div>
+              <div class="flex items-center bg-slate-800 border-2 border-black rounded-full px-2.5 py-1 text-xs font-black text-cyan-300">
+                <span class="mr-1">💎</span><span id="ui-gems">300</span>
+              </div>
+            </div>
 
-        <!-- 第二排：手把連線狀態 + 自動存檔指示膠囊 -->
-        <div class="flex items-center justify-between gap-1.5 mb-1.5">
-          <!-- 即時手把連線偵測狀態 -->
-          <div id="gamepad-pill" class="flex items-center gap-1 bg-slate-900/95 border border-slate-700 rounded-lg px-2 py-0.5 text-[10px] font-bold text-slate-400 truncate flex-1 min-w-0">
-            <span>🎮</span>
-            <span id="gamepad-status-text" class="truncate">按手把任一鍵啟用</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-pwa-guide" class="bg-sky-600 hover:bg-sky-500 text-white border-2 border-black rounded-full px-2.5 py-1 text-[11px] font-black active:scale-95">
+                📲 主畫面
+              </button>
+              <button id="btn-settings" class="bg-slate-700 hover:bg-slate-600 border-2 border-black rounded-full w-8 h-8 flex items-center justify-center text-sm active:scale-95" title="存檔備份與手把說明">
+                ⚙️
+              </button>
+            </div>
           </div>
 
-          <!-- 自動存檔狀態指示器 -->
-          <div id="autosave-pill" class="flex items-center gap-1 bg-slate-900/90 border border-slate-700 rounded-lg px-2 py-0.5 text-[10px] font-bold text-emerald-400 shrink-0">
-            <span>💾</span>
-            <span id="autosave-text">已自動存檔</span>
-          </div>
-        </div>
+          <!-- 第二排：手把連線燈 + 自動存檔指示器 + 每日解鎖排程 -->
+          <div class="flex items-center justify-between gap-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="badge-gamepad" class="bg-slate-800 border border-slate-700 text-slate-400 px-2 py-0.5 rounded-lg font-bold truncate">
+                🎮 手把待機中
+              </span>
+              <span id="badge-autosave" class="bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 px-2 py-0.5 rounded-lg font-bold shrink-0">
+                💾 已存檔 --:--:--
+              </span>
+            </div>
 
-        <!-- 第三排：當前天數排程進度條 -->
-        <div class="flex items-center justify-between gap-1.5 bg-slate-800/95 border border-slate-700 rounded-lg px-2 py-1">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded shrink-0">
-              第<span id="ui-day-num">1</span>天
-            </span>
-            <span id="ui-day-desc" class="text-[10px] text-slate-200 font-bold truncate">
-              基礎武裝・試煉街道
-            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-md border border-black">
+                第 <span id="ui-day">1</span>/5 天
+              </span>
+              <button id="btn-next-day" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-2 py-0.5 rounded-md border border-black active:scale-95">
+                ⏩ 模擬隔天
+              </button>
+            </div>
           </div>
-          <button id="btn-quick-next-day" class="bg-emerald-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded border border-black shrink-0 active:scale-95">
-            ⏩ 模擬隔天
-          </button>
         </div>
       </header>
 
-      <!-- 主內容滾動區 -->
-      <main id="lobby-content" class="flex-1 overflow-y-auto no-scrollbar p-3 pb-4 relative">
-        
-        <!-- ========== TAB 1: 商城 (v0.1 雛形版) ========== -->
-        <section id="tab-shop" class="hidden space-y-3">
-          <div class="cartoon-card bg-gradient-to-r from-indigo-600 to-purple-700 p-3 flex items-center justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-base font-black text-outline-sm">軍需補給商城</h2>
-                <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full border border-black">v0.1 雛形</span>
-              </div>
-              <p class="text-xs text-indigo-100 mt-0.5">所有抽取與領取皆即時自動存檔</p>
-            </div>
-            <span class="text-3xl">🛒</span>
-          </div>
+      <!-- 大廳主內容區 -->
+      <main class="flex-1 overflow-y-auto no-scrollbar p-3 md:p-5">
+        <div class="lobby-container h-full">
 
-          <!-- 每日免費領取 -->
-          <div class="cartoon-card bg-slate-800 p-3">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-black text-amber-300">🎁 每日特勤免費補給</span>
-              <span class="text-[10px] text-slate-400">每日 00:00 重置</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button id="btn-free-gems" class="cartoon-btn bg-cyan-500 text-slate-950 p-2.5 flex flex-col items-center">
-                <span class="text-2xl mb-0.5">💎</span>
-                <span class="text-xs font-black">免費 120 鑽石</span>
-                <span id="lbl-free-gems" class="mt-1 bg-slate-950 text-white text-[10px] px-2.5 py-0.5 rounded-full">點擊領取</span>
-              </button>
-              <button id="btn-free-gold" class="cartoon-btn bg-amber-400 text-slate-950 p-2.5 flex flex-col items-center">
-                <span class="text-2xl mb-0.5">🪙</span>
-                <span class="text-xs font-black">免費 1,000 金幣</span>
-                <span id="lbl-free-gold" class="mt-1 bg-slate-950 text-white text-[10px] px-2.5 py-0.5 rounded-full">點擊領取</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 軍備補給箱 (1抽 / 10連抽) -->
-          <div class="cartoon-card bg-gradient-to-b from-amber-800/60 to-slate-800 p-3">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-black text-amber-300">📦 特種軍備補給箱</span>
-              <span class="text-[10px] bg-black/60 px-2 py-0.5 rounded text-amber-200">十連必出藍/紫裝</span>
-            </div>
-            <div class="flex items-center justify-center py-2">
-              <div class="w-20 h-20 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-5xl">
-                🧰
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 mt-2">
-              <button onclick="openSupplyCrate(1)" class="cartoon-btn bg-emerald-500 text-slate-950 py-2 px-3 flex flex-col items-center">
-                <span class="text-xs font-black">開啟 1 次</span>
-                <span class="text-xs font-black mt-0.5">💎 80</span>
-              </button>
-              <button onclick="openSupplyCrate(10)" class="cartoon-btn bg-amber-400 text-slate-950 py-2 px-3 flex flex-col items-center">
-                <span class="text-xs font-black">十連補給 (9折)</span>
-                <span class="text-xs font-black mt-0.5">💎 720</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 模擬特惠禮包 -->
-          <div class="cartoon-card bg-slate-800 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-rose-400">🔥 特權與禮包雛形 (測試體驗版)</span>
-              <span class="text-[10px] text-slate-400">不會實際扣款</span>
-            </div>
-            <div class="flex items-center justify-between bg-slate-900 border-2 border-black rounded-xl p-2.5">
-              <div class="flex items-center gap-2.5">
-                <span class="text-2xl">🎖️</span>
-                <div>
-                  <div class="text-xs font-black text-white">特工啟航資源包</div>
-                  <div class="text-[11px] text-amber-300">💎 500 + 🪙 3,000 + 圖紙x5</div>
+          <!-- ===== TAB 1: 商城 (v0.1 雛形版) ===== -->
+          <section id="tab-shop" class="hidden space-y-3 pb-4">
+            <div class="arcade-card bg-gradient-to-r from-indigo-700 via-purple-700 to-fuchsia-700 p-4 flex items-center justify-between">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-lg font-black text-stroke">軍需補給商城</h2>
+                  <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full border border-black">v0.1 雛形</span>
                 </div>
+                <p class="text-xs text-indigo-100 mt-0.5">每日免費領取鑽石與金幣，抽取特種軍備補給箱</p>
               </div>
-              <button onclick="buySimulatedPack('starter', 500, 3000, 5)" class="cartoon-btn bg-rose-500 text-white text-xs font-black px-3 py-1.5">
-                NT$ 33
-              </button>
-            </div>
-            <div class="flex items-center justify-between bg-slate-900 border-2 border-black rounded-xl p-2.5">
-              <div class="flex items-center gap-2.5">
-                <span class="text-2xl">👑</span>
-                <div>
-                  <div class="text-xs font-black text-white">超級月卡補給包</div>
-                  <div class="text-[11px] text-cyan-300">💎 1,200 + 🪙 8,000 + 圖紙x12</div>
-                </div>
-              </div>
-              <button onclick="buySimulatedPack('monthly', 1200, 8000, 12)" class="cartoon-btn bg-amber-500 text-slate-950 text-xs font-black px-3 py-1.5">
-                NT$ 170
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- ========== TAB 2: 裝備與合成系統 (第3天解鎖) ========== -->
-        <section id="tab-equip" class="hidden space-y-3">
-          <div class="cartoon-card bg-slate-800 p-3">
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="text-sm font-black text-amber-300">🛡️ 特工戰術裝備</h2>
-              <div class="text-xs font-black text-cyan-300">
-                📜 設計圖紙：<span id="ui-blueprints">0</span> 張
-              </div>
+              <span class="text-4xl">🛒</span>
             </div>
 
-            <!-- 六格裝備與中央角色 -->
-            <div class="grid grid-cols-3 gap-2 items-center bg-slate-900/90 p-2.5 rounded-xl border-2 border-black">
-              <div class="space-y-2" id="equip-slots-left"></div>
-              
-              <div class="flex flex-col items-center justify-center">
-                <div class="w-20 h-24 rounded-2xl bg-gradient-to-b from-sky-500/30 to-slate-800 border-2 border-sky-400/50 flex flex-col items-center justify-center">
-                  <span class="text-4xl">🥷</span>
-                  <span class="mt-1 text-[10px] font-black bg-black px-2 py-0.5 rounded text-amber-300">特工 K</span>
+            <div class="pc-shop-grid space-y-3 md:space-y-0">
+              <!-- 每日免費補給 -->
+              <div class="arcade-card bg-slate-800 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-amber-300">🎁 每日特勤免費補給</span>
+                  <span class="text-[11px] text-slate-400">每日 00:00 重置</span>
                 </div>
-                <div class="mt-2 text-[11px] text-center font-black leading-tight">
-                  <div class="text-rose-400">ATK <span id="stat-total-atk">100</span></div>
-                  <div class="text-emerald-400">HP <span id="stat-total-hp">1000</span></div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button id="btn-claim-free-gems" class="arcade-btn bg-cyan-500 text-slate-950 p-3 flex flex-col items-center">
+                    <span class="text-3xl mb-1">💎</span>
+                    <span class="text-xs font-black">免費 150 鑽石</span>
+                    <span id="lbl-free-gems" class="mt-1 bg-slate-950 text-white text-[10px] px-2.5 py-0.5 rounded-full">領取</span>
+                  </button>
+                  <button id="btn-claim-free-gold" class="arcade-btn bg-amber-400 text-slate-950 p-3 flex flex-col items-center">
+                    <span class="text-3xl mb-1">🪙</span>
+                    <span class="text-xs font-black">免費 1,200 金幣</span>
+                    <span id="lbl-free-gold" class="mt-1 bg-slate-950 text-white text-[10px] px-2.5 py-0.5 rounded-full">領取</span>
+                  </button>
                 </div>
               </div>
 
-              <div class="space-y-2" id="equip-slots-right"></div>
-            </div>
-          </div>
-
-          <!-- 合成與背包 -->
-          <div class="cartoon-card bg-slate-800 p-3">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-black text-slate-200">🎒 裝備庫存 (點擊穿戴 / 三合一升階)</span>
-              <button id="btn-auto-fuse" class="bg-purple-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg border border-black active:scale-95">
-                ✨ 一鍵三合一合成
-              </button>
-            </div>
-            <div id="equip-inventory-list" class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto no-scrollbar"></div>
-          </div>
-        </section>
-
-        <!-- ========== TAB 3: 戰鬥主畫面 (預設首頁) ========== -->
-        <section id="tab-battle" class="flex flex-col items-center justify-between h-full space-y-2">
-          <!-- 章節選擇與海報卡片 -->
-          <div class="cartoon-card w-full bg-gradient-to-b from-slate-700 to-slate-800 p-3 flex flex-col items-center relative">
-            <div class="w-full flex items-center justify-between text-xs font-black mb-1.5">
-              <!-- 章節切換器 -->
-              <div class="flex items-center gap-1">
-                <button id="btn-prev-chapter" class="bg-slate-900 border border-black px-2 py-0.5 rounded text-amber-300">◀</button>
-                <span id="ui-chapter-badge" class="bg-rose-600 px-2.5 py-0.5 rounded-full border border-black">第 1 章</span>
-                <button id="btn-next-chapter" class="bg-slate-900 border border-black px-2 py-0.5 rounded text-amber-300">▶</button>
-              </div>
-              <span class="text-amber-300">最佳：<span id="ui-best-time">00:00</span></span>
-            </div>
-
-            <!-- 關卡視覺封面 -->
-            <div id="ui-chapter-banner" class="w-full h-32 rounded-xl bg-gradient-to-b from-emerald-900 via-teal-900 to-slate-900 border-2 border-black flex flex-col items-center justify-center relative overflow-hidden my-1">
-              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
-              <div id="ui-chapter-emoji" class="text-4xl mb-1 drop-shadow">🧟‍♂️💥🥷</div>
-              <h1 id="ui-chapter-title" class="text-lg font-black text-white text-outline tracking-wider">試煉街道・喪屍圍城</h1>
-              <p class="text-[11px] text-emerald-200 font-bold mt-0.5">生存 05:00 並擊敗最終領主</p>
-            </div>
-
-            <!-- 離線巡邏收益 (第4天解鎖) -->
-            <div class="w-full mt-1.5 flex items-center justify-between bg-slate-950/85 border-2 border-black rounded-xl px-2.5 py-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xl shrink-0">⏱️</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-black text-amber-300">離線巡邏收益</div>
-                  <div id="ui-patrol-status" class="text-[10px] text-slate-400 truncate">第 4 天解鎖自動離線累積</div>
+              <!-- 軍備補給箱 -->
+              <div class="arcade-card bg-gradient-to-b from-amber-900/50 to-slate-800 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-amber-300">🧰 S級軍備補給箱</span>
+                  <span class="text-[10px] bg-black/70 text-amber-200 px-2 py-0.5 rounded">十連必出稀有/史詩</span>
+                </div>
+                <div class="flex items-center justify-center py-1">
+                  <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-4xl">
+                    📦
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button onclick="openGachaCrate(1)" class="arcade-btn bg-emerald-500 text-slate-950 py-2 px-3 flex flex-col items-center">
+                    <span class="text-xs font-black">單次開啟</span>
+                    <span class="text-xs font-black">💎 80</span>
+                  </button>
+                  <button onclick="openGachaCrate(10)" class="arcade-btn bg-amber-400 text-slate-950 py-2 px-3 flex flex-col items-center">
+                    <span class="text-xs font-black">十連補給 (9折)</span>
+                    <span class="text-xs font-black">💎 720</span>
+                  </button>
                 </div>
               </div>
-              <button id="btn-claim-patrol" class="cartoon-btn bg-amber-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 text-[11px] font-black px-2.5 py-1.5 shrink-0">
-                🔒 D4解鎖
-              </button>
             </div>
-          </div>
 
-          <!-- 今日已解鎖武器池預覽 + 操作說明捷徑 -->
-          <div class="cartoon-card w-full bg-slate-800/95 p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-black text-sky-300">⚔️ 已解鎖武器庫 (5★+被動 進化超武)</span>
-              <button id="btn-controller-guide-banner" class="bg-amber-400/20 border border-amber-400 text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full active:scale-95">
-                🎮 手把/鍵盤說明
-              </button>
+            <!-- 雛形特惠禮包區 -->
+            <div class="arcade-card bg-slate-800 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-black text-rose-400">🔥 特權與禮包預覽 (免扣款測試版)</span>
+                <span class="text-[11px] text-slate-400">後續每小時持續更新</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div class="flex items-center justify-between bg-slate-900 border-2 border-black rounded-xl p-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🎖️</span>
+                    <div>
+                      <div class="text-xs font-black text-white">特工啟航資源包</div>
+                      <div class="text-[11px] text-amber-300">💎 500 + 🪙 3,000 + 圖紙x5</div>
+                    </div>
+                  </div>
+                  <button onclick="claimTestPack(500, 3000, 5)" class="arcade-btn bg-rose-500 text-white text-xs font-black px-3 py-1.5">
+                    NT$ 33
+                  </button>
+                </div>
+                <div class="flex items-center justify-between bg-slate-900 border-2 border-black rounded-xl p-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👑</span>
+                    <div>
+                      <div class="text-xs font-black text-white">超級月卡補給包</div>
+                      <div class="text-[11px] text-cyan-300">💎 1,200 + 🪙 8,000 + 圖紙x12</div>
+                    </div>
+                  </div>
+                  <button onclick="claimTestPack(1200, 8000, 12)" class="arcade-btn bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5">
+                    NT$ 170
+                  </button>
+                </div>
+              </div>
             </div>
-            <div id="ui-unlocked-weapons-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-          </div>
+          </section>
 
-          <!-- 開始戰鬥大按鈕 -->
-          <button id="btn-start-battle" class="cartoon-btn pulse-btn w-full py-3.5 bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 flex flex-col items-center justify-center">
-            <span class="text-xl font-black tracking-widest">開始戰鬥 (A / Enter)</span>
-            <span class="text-[11px] font-black opacity-90 mt-0.5">⚡ 消耗 5 體力 • 一局 5 分鐘</span>
-          </button>
-        </section>
+          <!-- ===== TAB 2: 裝備系統 (第3天解鎖，電腦端左右雙欄) ===== -->
+          <section id="tab-equip" class="hidden pb-4">
+            <div class="pc-equip-grid space-y-3 md:space-y-0">
+              <!-- 左側：六格裝備與即時戰力面板 -->
+              <div class="arcade-card bg-slate-800 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-black text-amber-300">🛡️ 特工戰術裝備欄</h2>
+                  <span class="text-xs font-black text-cyan-300">📜 設計圖紙：<span id="ui-designs">0</span></span>
+                </div>
 
-        <!-- ========== TAB 4: 基因天賦樹 (第2天解鎖) ========== -->
-        <section id="tab-talent" class="hidden space-y-2.5">
-          <div class="cartoon-card bg-gradient-to-r from-emerald-700 to-teal-800 p-3 flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-black text-outline-sm">🧬 特工基因天賦樹</h2>
-              <p class="text-xs text-emerald-100">消耗金幣永久強化基礎戰力與經驗獲取</p>
+                <div class="grid grid-cols-3 gap-2 items-center bg-slate-900/95 p-3 rounded-xl border-2 border-black">
+                  <div id="equip-col-left" class="space-y-2"></div>
+
+                  <div class="flex flex-col items-center justify-center">
+                    <div class="w-20 h-24 rounded-2xl bg-gradient-to-b from-sky-500/30 to-slate-800 border-2 border-sky-400/60 flex flex-col items-center justify-center">
+                      <span class="text-4xl">🥷</span>
+                      <span class="mt-1 text-[10px] font-black bg-black px-2 py-0.5 rounded text-amber-300">特工 K</span>
+                    </div>
+                    <div class="mt-2 text-xs font-black text-center leading-snug">
+                      <div class="text-rose-400">ATK <span id="stat-atk">100</span></div>
+                      <div class="text-emerald-400">HP <span id="stat-hp">1000</span></div>
+                    </div>
+                  </div>
+
+                  <div id="equip-col-right" class="space-y-2"></div>
+                </div>
+                <p class="text-[11px] text-slate-400 text-center">點擊已穿戴裝備可消耗金幣與圖紙升級</p>
+              </div>
+
+              <!-- 右側：裝備背包與三合一合成 -->
+              <div class="arcade-card bg-slate-800 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-black text-slate-200">🎒 軍備庫存 (點擊穿戴)</span>
+                  <button id="btn-merge-all" class="arcade-btn bg-purple-600 text-white text-xs font-black px-3 py-1.5">
+                    ✨ 一鍵三合一升階
+                  </button>
+                </div>
+                <div id="equip-bag-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 gap-2 max-h-72 md:max-h-96 overflow-y-auto no-scrollbar"></div>
+              </div>
             </div>
-            <span class="text-3xl">💪</span>
-          </div>
-          <div id="talent-list" class="space-y-2"></div>
-        </section>
+          </section>
 
-        <!-- ========== TAB 5: 每日挑戰 (第5天解鎖) ========== -->
-        <section id="tab-challenge" class="hidden space-y-3">
-          <div class="cartoon-card bg-gradient-to-r from-rose-700 to-orange-700 p-3 flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-black text-outline-sm">🔥 每日極限試煉</h2>
-              <p class="text-xs text-rose-100">高密度喪屍狂潮，贏取鑽石與裝備圖紙</p>
-            </div>
-            <span class="text-3xl">☠️</span>
-          </div>
+          <!-- ===== TAB 3: 戰鬥主畫面 (預設首頁) ===== -->
+          <section id="tab-battle" class="flex flex-col justify-between h-full max-w-xl mx-auto space-y-3 pb-2">
+            <!-- 章節選擇海報 -->
+            <div class="arcade-card bg-gradient-to-b from-slate-700 to-slate-800 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-black">
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-ch-prev" class="bg-slate-900 border border-black px-2.5 py-1 rounded text-amber-300 active:scale-95">◀</button>
+                  <span id="ui-ch-badge" class="bg-rose-600 px-3 py-1 rounded-full border border-black">第 1 章</span>
+                  <button id="btn-ch-next" class="bg-slate-900 border border-black px-2.5 py-1 rounded text-amber-300 active:scale-95">▶</button>
+                </div>
+                <span class="text-amber-300">最高生存：<span id="ui-best-time">00:00</span></span>
+              </div>
 
-          <div class="cartoon-card bg-slate-800 p-4 text-center space-y-3">
-            <div class="text-4xl">⚠️</div>
-            <h3 class="text-sm font-black text-amber-300">今日詞綴：狂暴移速 • 雙倍菁英 • 寶石狂潮</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              怪物移動速度 +25%、血量 +35%，但經驗寶石與金幣掉落翻倍！通關可獲得豐厚試煉獎勵。
-            </p>
-            <div class="bg-slate-950 border-2 border-black rounded-xl p-2.5 flex justify-around text-xs font-black">
-              <span>💎 200 鑽石</span>
-              <span>🪙 2,500 金幣</span>
-              <span>📜 圖紙 x5</span>
+              <div id="ui-ch-banner" class="w-full h-36 md:h-44 rounded-xl bg-gradient-to-b from-emerald-900 via-teal-900 to-slate-900 border-2 border-black flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+                <div id="ui-ch-emoji" class="text-5xl mb-1.5 drop-shadow">🧟‍♂️💥🥷</div>
+                <h1 id="ui-ch-title" class="text-xl md:text-2xl font-black text-white text-stroke tracking-wider">第1章・荒蕪都市</h1>
+                <p class="text-xs text-emerald-200 font-bold mt-1">生存 05:00 並擊敗最終領主通關</p>
+              </div>
+
+              <!-- 離線巡邏收益 (第4天解鎖) -->
+              <div class="flex items-center justify-between bg-slate-950/90 border-2 border-black rounded-xl px-3 py-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-2xl shrink-0">⏱️</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-amber-300">離線巡邏收益</div>
+                    <div id="ui-patrol-desc" class="text-[11px] text-slate-400 truncate">第 4 天解鎖離線金幣與裝備累積</div>
+                  </div>
+                </div>
+                <button id="btn-claim-patrol" class="arcade-btn bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5 shrink-0">
+                  🔒 D4解鎖
+                </button>
+              </div>
             </div>
-            <button id="btn-start-challenge" class="cartoon-btn w-full py-3 bg-rose-500 text-white font-black text-base">
-              ⚔️ 進入每日挑戰 (免費)
+
+            <!-- 武器池預覽與操作模式提示 -->
+            <div class="arcade-card bg-slate-800/95 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-sky-300">⚔️ 已解鎖武器庫 (5★+對應被動 進化紅色超武)</span>
+                <span id="ui-platform-badge" class="text-[10px] font-black bg-slate-950 text-emerald-300 px-2 py-0.5 rounded border border-slate-700">
+                  偵測裝置中
+                </span>
+              </div>
+              <div id="ui-weapon-pool-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            </div>
+
+            <!-- 開始戰鬥大按鈕 -->
+            <button id="btn-play-normal" class="arcade-btn w-full py-4 bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 flex flex-col items-center justify-center">
+              <span class="text-xl font-black tracking-widest">開始戰鬥 (A / Enter)</span>
+              <span class="text-xs font-black opacity-90 mt-0.5">⚡ 消耗 5 體力 • 單局 5 分鐘</span>
             </button>
-          </div>
-        </section>
+          </section>
+
+          <!-- ===== TAB 4: 基因天賦樹 (第2天解鎖) ===== -->
+          <section id="tab-talent" class="hidden space-y-3 pb-4">
+            <div class="arcade-card bg-gradient-to-r from-emerald-700 to-teal-800 p-4 flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-black text-stroke">🧬 特工基因天賦樹</h2>
+                <p class="text-xs text-emerald-100">消耗金幣永久強化基礎攻擊、生命、減傷與暴擊</p>
+              </div>
+              <span class="text-4xl">💪</span>
+            </div>
+            <div id="talent-grid" class="pc-talent-grid space-y-2.5 md:space-y-0"></div>
+          </section>
+
+          <!-- ===== TAB 5: 每日挑戰 (第5天解鎖) ===== -->
+          <section id="tab-challenge" class="hidden max-w-xl mx-auto space-y-3 pb-4">
+            <div class="arcade-card bg-gradient-to-r from-rose-700 to-orange-700 p-4 flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-black text-stroke">🔥 每日極限試煉</h2>
+                <p class="text-xs text-rose-100">狂暴詞綴挑戰，贏取大量鑽石與設計圖紙</p>
+              </div>
+              <span class="text-4xl">☠️</span>
+            </div>
+
+            <div class="arcade-card bg-slate-800 p-5 text-center space-y-3.5">
+              <div class="text-5xl">⚠️</div>
+              <h3 class="text-base font-black text-amber-300">今日詞綴：喪屍狂暴 (+25%移速) • 雙倍經驗寶石</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                敵人移動速度與生命大幅提升，但掉落的經驗寶石與金幣翻倍！成功存活 5 分鐘並擊敗領主即可領取試煉大獎。
+              </p>
+              <div class="bg-slate-950 border-2 border-black rounded-xl p-3 flex justify-around text-xs font-black">
+                <span>💎 250 鑽石</span>
+                <span>🪙 3,000 金幣</span>
+                <span>📜 圖紙 x6</span>
+              </div>
+              <button id="btn-play-challenge" class="arcade-btn w-full py-3.5 bg-rose-500 text-white font-black text-base">
+                ⚔️ 進入每日挑戰 (免費)
+              </button>
+            </div>
+          </section>
+
+        </div>
       </main>
 
-      <!-- 底部五分頁導覽列 (支援 LB / RB 切換) -->
-      <nav class="safe-bottom bg-slate-950 border-t-4 border-black px-1.5 pt-1.5 shrink-0 z-20">
-        <div class="flex items-center justify-between text-[9px] font-black text-slate-400 px-1 mb-1">
-          <span>[LB / Q] ◀ 上一頁</span>
-          <span class="text-amber-400/90">手把 / 鍵盤 / 觸控全支援</span>
-          <span>下一頁 ▶ [RB / E]</span>
-        </div>
-        <div class="grid grid-cols-5 gap-1">
-          <button data-tab="shop" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent">
-            <span class="text-lg leading-none">🛒</span>
-            <span class="text-[11px] font-black mt-1">商城</span>
-          </button>
-          <button data-tab="equip" id="nav-equip" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent relative">
-            <span class="text-lg leading-none">🛡️</span>
-            <span class="text-[11px] font-black mt-1">裝備</span>
-            <span class="lock-badge hidden absolute -top-1.5 right-0.5 bg-rose-600 text-white text-[9px] font-black px-1 rounded border border-black">D3</span>
-          </button>
-          <button data-tab="battle" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500 text-slate-950 border-2 border-black">
-            <span class="text-lg leading-none">⚔️</span>
-            <span class="text-[11px] font-black mt-1">戰鬥</span>
-          </button>
-          <button data-tab="talent" id="nav-talent" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent relative">
-            <span class="text-lg leading-none">🧬</span>
-            <span class="text-[11px] font-black mt-1">天賦</span>
-            <span class="lock-badge hidden absolute -top-1.5 right-0.5 bg-rose-600 text-white text-[9px] font-black px-1 rounded border border-black">D2</span>
-          </button>
-          <button data-tab="challenge" id="nav-challenge" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent relative">
-            <span class="text-lg leading-none">☠️</span>
-            <span class="text-[11px] font-black mt-1">挑戰</span>
-            <span class="lock-badge hidden absolute -top-1.5 right-0.5 bg-rose-600 text-white text-[9px] font-black px-1 rounded border border-black">D5</span>
-          </button>
+      <!-- 底部五分頁導覽列 -->
+      <nav class="safe-bottom bg-slate-950 border-t-4 border-black px-2 pt-1.5 shrink-0 z-20">
+        <div class="lobby-container">
+          <div class="hidden md:flex justify-between text-[11px] font-black text-slate-400 px-1 mb-1">
+            <span>[LB / Q] ◀ 上一頁</span>
+            <span class="text-amber-400">💻 電腦滿屏模式已啟用 • 支援手把 / 鍵盤 / 滑鼠</span>
+            <span>下一頁 ▶ [RB / E]</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button data-tab="shop" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent">
+              <span class="text-lg leading-none">🛒</span>
+              <span class="text-[11px] font-black mt-1">商城</span>
+            </button>
+            <button data-tab="equip" id="nav-btn-equip" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent relative">
+              <span class="text-lg leading-none">🛡️</span>
+              <span class="text-[11px] font-black mt-1">裝備</span>
+              <span class="day-lock hidden absolute -top-1.5 right-1 bg-rose-600 text-white text-[9px] font-black px-1 rounded border border-black">D3</span>
+            </button>
+            <button data-tab="battle" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500 text-slate-950 border-2 border-black">
+              <span class="text-lg leading-none">⚔️</span>
+              <span class="text-[11px] font-black mt-1">戰鬥</span>
+            </button>
+            <button data-tab="talent" id="nav-btn-talent" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent relative">
+              <span class="text-lg leading-none">🧬</span>
+              <span class="text-[11px] font-black mt-1">天賦</span>
+              <span class="day-lock hidden absolute -top-1.5 right-1 bg-rose-600 text-white text-[9px] font-black px-1 rounded border border-black">D2</span>
+            </button>
+            <button data-tab="challenge" id="nav-btn-challenge" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent relative">
+              <span class="text-lg leading-none">☠️</span>
+              <span class="text-[11px] font-black mt-1">挑戰</span>
+              <span class="day-lock hidden absolute -top-1.5 right-1 bg-rose-600 text-white text-[9px] font-black px-1 rounded border border-black">D5</span>
+            </button>
+          </div>
         </div>
       </nav>
     </div>
 
-    <!-- ==================== 戰鬥畫布與局內 HUD 視圖 ==================== -->
-    <div id="battle-view" class="hidden relative w-full h-full bg-slate-950 overflow-hidden">
-      <canvas id="game-canvas" class="block w-full h-full"></canvas>
+    <!-- ==================== 2. 滿屏戰鬥畫布與局內 HUD ==================== -->
+    <div id="battle-screen" class="hidden relative w-full h-full bg-slate-950 overflow-hidden">
+      <canvas id="battle-canvas" class="block w-full h-full"></canvas>
 
       <!-- 頂部戰鬥 HUD -->
       <div class="safe-top absolute top-0 left-0 right-0 pointer-events-none z-10">
-        <!-- 經驗值條 -->
+        <!-- 經驗條 -->
         <div class="w-full h-5 bg-slate-950 border-b-2 border-black relative">
-          <div id="hud-exp-bar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-150" style="width: 0%"></div>
-          <div class="absolute inset-0 flex items-center justify-between px-2.5 text-[11px] font-black text-white text-outline-sm">
-            <span>LV.<span id="hud-level">1</span></span>
-            <span id="hud-chapter-label" class="text-amber-300 text-[10px]">第1章 試煉街道</span>
+          <div id="hud-xp-fill" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-300 transition-all duration-150" style="width: 0%"></div>
+          <div class="absolute inset-0 flex items-center justify-between px-3 text-xs font-black text-white text-stroke">
+            <span>LV.<span id="hud-lv">1</span></span>
+            <span id="hud-stage-name" class="text-amber-300">第1章・荒蕪都市</span>
           </div>
         </div>
 
-        <!-- 計時器、擊殺、金幣、暫停 -->
-        <div class="flex items-start justify-between px-3 pt-2">
+        <!-- 擊殺、金幣、計時器、暫停鈕 -->
+        <div class="flex items-start justify-between px-3 md:px-6 pt-2">
           <div class="flex flex-col gap-1">
-            <div class="bg-slate-950/80 border border-slate-700 rounded-lg px-2 py-0.5 text-xs font-black text-white flex items-center gap-1.5">
+            <div class="bg-slate-950/85 border border-slate-700 rounded-lg px-2.5 py-0.5 text-xs font-black text-white flex items-center gap-1.5">
               <span>💀</span><span id="hud-kills">0</span>
             </div>
-            <div class="bg-slate-950/80 border border-slate-700 rounded-lg px-2 py-0.5 text-xs font-black text-amber-300 flex items-center gap-1.5">
+            <div class="bg-slate-950/85 border border-slate-700 rounded-lg px-2.5 py-0.5 text-xs font-black text-amber-300 flex items-center gap-1.5">
               <span>🪙</span><span id="hud-coins">0</span>
             </div>
           </div>
 
           <div class="flex flex-col items-center">
-            <div id="hud-timer" class="text-2xl font-black text-white text-outline tracking-wider">
+            <div id="hud-timer" class="text-2xl md:text-3xl font-black text-white text-stroke tracking-wider">
               00:00
             </div>
-            <div id="hud-wave-badge" class="text-[10px] font-black bg-slate-950/85 text-emerald-300 px-2 py-0.5 rounded-full border border-slate-700">
-              00:00 街道喪屍潮
+            <div id="hud-wave-label" class="text-[11px] font-black bg-slate-950/85 text-emerald-300 px-2.5 py-0.5 rounded-full border border-slate-700">
+              00:00 都市喪屍潮
             </div>
           </div>
 
-          <button id="btn-pause-game" class="pointer-events-auto w-9 h-9 bg-slate-800/90 border-2 border-black rounded-xl flex items-center justify-center text-white font-black text-sm shadow" title="暫停 (Start / Esc / P)">
+          <button id="btn-pause" class="pointer-events-auto w-10 h-10 bg-slate-800/90 hover:bg-slate-700 border-2 border-black rounded-xl flex items-center justify-center text-white font-black text-base shadow" title="暫停 (Start / Esc / P)">
             ⏸️
           </button>
         </div>
 
         <!-- Boss 血條 -->
-        <div id="hud-boss-container" class="hidden mx-4 mt-2 bg-slate-950/90 border-2 border-rose-500 rounded-xl p-1.5 shadow-lg">
-          <div class="flex justify-between text-[11px] font-black text-rose-300 px-1 mb-0.5">
-            <span id="hud-boss-name">⚠️ 變異巨獸</span>
-            <span id="hud-boss-hp-text">100%</span>
-          </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-black">
-            <div id="hud-boss-hp-bar" class="h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-100" style="width: 100%"></div>
+        <div id="hud-boss-bar-wrap" class="hidden max-w-md mx-auto mt-2 px-4">
+          <div class="bg-slate-950/90 border-2 border-rose-500 rounded-xl p-2 shadow-lg">
+            <div class="flex justify-between text-xs font-black text-rose-300 px-1 mb-1">
+              <span id="hud-boss-name">⚠️ 菁英頭目</span>
+              <span id="hud-boss-pct">100%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-black">
+              <div id="hud-boss-fill" class="h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-100" style="width: 100%"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 強敵來襲警告橫幅 -->
-      <div id="hud-boss-warning" class="hidden absolute inset-x-0 top-1/3 bg-red-600/90 border-y-4 border-amber-300 py-3 text-center z-20 pointer-events-none boss-warning-anim">
-        <div class="text-2xl font-black text-white text-outline tracking-widest">⚠️ 強敵來襲 ⚠️</div>
-        <div id="hud-boss-warning-sub" class="text-xs font-black text-amber-200 mt-0.5">菁英頭目即將登場！</div>
+      <!-- 強敵來襲警告 -->
+      <div id="hud-boss-alert" class="hidden absolute inset-x-0 top-1/3 bg-red-600/90 border-y-4 border-amber-300 py-3 text-center z-20 pointer-events-none animate-pulse">
+        <div class="text-2xl md:text-3xl font-black text-white text-stroke tracking-widest">⚠️ 強敵來襲 ⚠️</div>
+        <div id="hud-boss-alert-sub" class="text-xs md:text-sm font-black text-amber-200 mt-0.5">菁英頭目登場！</div>
       </div>
 
-      <!-- 底部已裝備武器與被動圖示 -->
-      <div class="safe-bottom absolute bottom-2 left-2 right-2 flex justify-between pointer-events-none z-10 opacity-90">
-        <div id="hud-active-weapons" class="flex gap-1"></div>
-        <div id="hud-active-passives" class="flex gap-1"></div>
-      </div>
-    </div>
-
-    <!-- ==================== 設定、手把按鍵說明、存檔備份 & 主畫面教學彈窗 ==================== -->
-    <div id="modal-settings" class="hidden absolute inset-0 bg-slate-950/90 z-40 flex flex-col items-center justify-center p-4">
-      <div class="cartoon-card w-full bg-slate-800 p-4 space-y-3 max-h-[90dvh] overflow-y-auto no-scrollbar">
-        <div class="flex items-center justify-between border-b-2 border-slate-700 pb-2">
-          <h2 class="text-lg font-black text-amber-300">⚙️ 手把控制、存檔與設定</h2>
-          <button onclick="closeSettingsModal()" class="bg-slate-700 border border-black rounded-lg px-2.5 py-1 text-xs font-black text-white">✕ (B/Esc)</button>
-        </div>
-
-        <!-- 手把與鍵盤按鍵對照表 -->
-        <div class="bg-amber-950/60 border-2 border-amber-400/70 rounded-xl p-3 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-amber-300">🎮 手把 (Xbox/PS/Switch) & 電腦鍵盤操作</span>
-            <span id="settings-gamepad-badge" class="text-[10px] font-black bg-slate-900 px-2 py-0.5 rounded text-emerald-300">偵測中</span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-200 pt-1">
-            <div class="bg-slate-900/90 p-1.5 rounded-lg border border-slate-700">
-              <div class="font-black text-sky-300">360° 移動走位</div>
-              <div>左搖桿 / 十字鍵 / WASD / 方向鍵</div>
-            </div>
-            <div class="bg-slate-900/90 p-1.5 rounded-lg border border-slate-700">
-              <div class="font-black text-emerald-300">升級選技 & 開箱</div>
-              <div>搖桿選取 + <b>A/✕</b> (或 1/2/3/空白鍵)</div>
-            </div>
-            <div class="bg-slate-900/90 p-1.5 rounded-lg border border-slate-700">
-              <div class="font-black text-amber-300">大廳分頁與開戰</div>
-              <div><b>LB / RB</b> 切頁 • <b>A/✕</b> 開始戰鬥</div>
-            </div>
-            <div class="bg-slate-900/90 p-1.5 rounded-lg border border-slate-700">
-              <div class="font-black text-rose-300">暫停 / 關閉視窗</div>
-              <div><b>Start / Esc / P</b> 暫停 • <b>B/○</b> 返回</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 三重自動存檔狀態說明 -->
-        <div class="bg-slate-900 border-2 border-emerald-500/50 rounded-xl p-2.5 text-xs space-y-1">
-          <div class="flex items-center justify-between font-black text-emerald-400">
-            <span>🛡️ 三重自動存檔保護已啟用</span>
-            <span id="settings-last-save-time">剛剛</span>
-          </div>
-          <p class="text-[11px] text-slate-300 leading-relaxed">
-            每次獲得金幣、抽取裝備、升級天賦或切換分頁時，都會自動寫入本機雙重資料庫。
-          </p>
-        </div>
-
-        <!-- 一鍵匯出 / 匯入存檔碼 -->
-        <div class="bg-slate-900 border-2 border-black rounded-xl p-3 space-y-2">
-          <div class="text-xs font-black text-amber-300">💾 電腦 ↔ iPhone 存檔碼轉移</div>
-          <button id="btn-export-save" class="cartoon-btn w-full py-2 bg-emerald-500 text-slate-950 text-xs font-black">
-            📋 複製目前存檔碼 (Backup)
-          </button>
-          <div class="flex gap-1.5 pt-1">
-            <input id="input-import-save" type="text" placeholder="在此貼上存檔碼還原進度..." class="flex-1 bg-slate-950 border-2 border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
-            <button id="btn-import-save" class="cartoon-btn bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5 shrink-0">
-              📥 匯入
-            </button>
-          </div>
-        </div>
-
-        <!-- 放到 iPhone 主畫面指南 -->
-        <div class="bg-sky-950/80 border-2 border-sky-500/60 rounded-xl p-2.5 space-y-1">
-          <div class="text-xs font-black text-sky-300">📲 iPhone 主畫面遊玩方式</div>
-          <p class="text-[11px] text-slate-200 leading-relaxed">
-            在 iPhone 的 <b>Safari</b> 開啟你的網頁網址後，點擊底部 <b>「分享 (⬆️)」→「加入主畫面」</b>，即可像原生 App 一樣全螢幕遊玩！
-          </p>
-        </div>
-
-        <!-- 音效與每日進度測試控制 -->
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-settings-sound" class="cartoon-btn py-2 bg-slate-700 text-white text-xs font-black">
-            🔊 音效：開啟
-          </button>
-          <button id="btn-settings-next-day" class="cartoon-btn py-2 bg-indigo-500 text-white text-xs font-black">
-            ⏩ 模擬隔天 (解鎖測試)
-          </button>
-        </div>
-
-        <button id="btn-settings-reset" class="w-full py-1.5 text-[11px] font-bold text-rose-400 underline">
-          重置所有存檔回第 1 天初始狀態
-        </button>
+      <!-- 底部武器與被動圖示列 -->
+      <div class="safe-bottom absolute bottom-2 left-3 right-3 md:left-6 md:right-6 flex justify-between pointer-events-none z-10">
+        <div id="hud-weapons-list" class="flex gap-1.5"></div>
+        <div id="hud-passives-list" class="flex gap-1.5"></div>
       </div>
     </div>
 
-    <!-- ==================== 升級三選一彈窗 (支援手把搖桿與 1/2/3/空白鍵) ==================== -->
+    <!-- ==================== 3. 升級三選一彈窗 (電腦橫排 / 手機直排) ==================== -->
     <div id="modal-levelup" class="hidden absolute inset-0 bg-slate-950/88 z-30 flex flex-col items-center justify-center p-4">
-      <div class="text-center mb-2.5">
+      <div class="text-center mb-3">
         <span class="bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full border-2 border-black">LEVEL UP!</span>
-        <h2 class="text-2xl font-black text-white text-outline mt-1">選擇一項強化技能</h2>
-        <p class="text-[11px] text-amber-300 font-bold mt-0.5">🎮 搖桿/方向鍵移動游標 • 按 A / 空白鍵 / 1~3 確認</p>
+        <h2 class="text-2xl md:text-3xl font-black text-white text-stroke mt-1">選擇一項戰術強化</h2>
+        <p class="text-xs text-amber-300 font-bold mt-0.5">🎮 手把搖桿/方向鍵移動游標 • A / 空白鍵 / 1~3 確認</p>
       </div>
-      <div id="levelup-cards-container" class="w-full space-y-2.5"></div>
-      <button id="btn-reroll-skills" class="mt-3 cartoon-btn bg-sky-500 text-slate-950 text-xs font-black px-4 py-2">
+      <div id="levelup-cards" class="pc-skill-cards w-full max-w-md space-y-2.5 md:space-y-0"></div>
+      <button id="btn-reroll" class="mt-4 arcade-btn bg-sky-500 text-slate-950 text-xs font-black px-5 py-2.5">
         🎲 刷新技能 (Y / R 鍵，每局限 1 次)
       </button>
     </div>
 
-    <!-- ==================== 頭目寶箱老虎機抽獎彈窗 ==================== -->
+    <!-- ==================== 4. 頭目寶箱老虎機抽獎彈窗 ==================== -->
     <div id="modal-chest" class="hidden absolute inset-0 bg-slate-950/90 z-30 flex flex-col items-center justify-center p-4">
-      <div class="cartoon-card w-full bg-gradient-to-b from-amber-600 to-slate-900 p-4 text-center">
+      <div class="arcade-card w-full max-w-md bg-gradient-to-b from-amber-600 to-slate-900 p-5 text-center">
         <div class="text-4xl mb-1">🎁</div>
-        <h2 class="text-xl font-black text-amber-300 text-outline-sm">特勤頭目補給箱</h2>
+        <h2 class="text-xl font-black text-amber-300 text-stroke">特勤頭目補給箱</h2>
         <p class="text-xs text-amber-100 mt-0.5">幸運輪盤隨機抽取 1 / 3 / 5 項超級強化！</p>
 
-        <div class="my-4 bg-slate-950 border-4 border-amber-400 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[125px]">
-          <div id="chest-spin-icon" class="text-5xl mb-2">🎰</div>
-          <div id="chest-spin-label" class="text-sm font-black text-white">準備抽獎...</div>
+        <div class="my-4 bg-slate-950 border-4 border-amber-400 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[120px]">
+          <div id="chest-icon" class="text-5xl mb-2">🎰</div>
+          <div id="chest-label" class="text-sm font-black text-white">準備抽取強化...</div>
         </div>
 
-        <div id="chest-rewards-list" class="hidden space-y-1.5 mb-3 text-left max-h-44 overflow-y-auto no-scrollbar"></div>
+        <div id="chest-rewards" class="hidden space-y-1.5 mb-3 text-left max-h-48 overflow-y-auto no-scrollbar"></div>
 
-        <button id="btn-chest-action" class="cartoon-btn gamepad-focus w-full py-3 bg-amber-400 text-slate-950 font-black text-base">
+        <button id="btn-chest-go" class="arcade-btn cursor-selected w-full py-3 bg-amber-400 text-slate-950 font-black text-base">
           立即開啟！ (A / Enter)
         </button>
       </div>
     </div>
 
-    <!-- ==================== 暫停與 EVO 配方表彈窗 ==================== -->
+    <!-- ==================== 5. 暫停與 10 種 EVO 超武合成配方表 ==================== -->
     <div id="modal-pause" class="hidden absolute inset-0 bg-slate-950/88 z-30 flex flex-col items-center justify-center p-4">
-      <div class="cartoon-card w-full bg-slate-800 p-4 space-y-3 max-h-[90dvh] overflow-y-auto no-scrollbar">
+      <div class="arcade-card w-full max-w-xl bg-slate-800 p-4 space-y-3 max-h-[90dvh] overflow-y-auto no-scrollbar">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-black text-white text-outline-sm">遊戲暫停</h2>
-          <button id="btn-pause-sound" class="bg-slate-700 border-2 border-black rounded-lg px-2.5 py-1 text-xs font-black text-white">🔊 音效開</button>
+          <h2 class="text-lg font-black text-white text-stroke">遊戲暫停</h2>
+          <button id="btn-pause-mute" class="bg-slate-700 border-2 border-black rounded-lg px-3 py-1 text-xs font-black text-white">🔊 音效開</button>
         </div>
 
-        <!-- 目前局內已裝備武器與被動列表 -->
         <div class="bg-slate-950 rounded-xl p-2.5 border-2 border-slate-700">
-          <div class="text-[11px] font-black text-sky-300 mb-1.5">⚔️ 目前裝備技能狀態</div>
-          <div id="pause-current-build" class="flex flex-wrap gap-1.5 text-[11px] font-bold text-slate-200"></div>
+          <div class="text-xs font-black text-sky-300 mb-1.5">⚔️ 目前裝備武器與被動</div>
+          <div id="pause-build-tags" class="flex flex-wrap gap-1.5 text-xs font-bold"></div>
         </div>
 
         <div class="bg-slate-900 rounded-xl p-3 border-2 border-black">
-          <div class="text-xs font-black text-amber-300 mb-2">📖 EVO 超武合成配方表 (武器5★ + 對應被動)</div>
-          <div class="space-y-1.5 text-[11px] text-slate-200">
-            <div>🗡️ 苦無 + 📜 甲賀忍法帖 ＝ <span class="text-rose-400 font-black">幽靈手裡劍</span></div>
+          <div class="text-xs font-black text-amber-300 mb-2">📖 EVO 紅色超武進化配方表 (武器5★ + 對應被動)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-[11px] text-slate-200">
+            <div>🗡️ 苦無 + 📜 甲賀忍法帖 ＝ <span class="text-rose-400 font-black">幽靈手裏劍</span></div>
             <div>⚔️ 太刀 + 🦺 浪人鎧甲 ＝ <span class="text-rose-400 font-black">妖刀・血櫻</span></div>
-            <div>🔫 霰彈槍 + 💥 強力彈頭 ＝ <span class="text-rose-400 font-black">加特林</span></div>
-            <div>🛡️ 守衛者 + 🦾 外骨骼臂甲 ＝ <span class="text-rose-400 font-black">捍衛者</span></div>
+            <div>🔫 霰彈槍 + 💣 高爆燃料 ＝ <span class="text-rose-400 font-black">加特林機槍</span></div>
+            <div>🏏 棒球棍 + 📘 健身指南 ＝ <span class="text-rose-400 font-black">露西爾</span></div>
+            <div>🤠 左輪手槍 + 💥 強力彈頭 ＝ <span class="text-rose-400 font-black">雙發死神</span></div>
             <div>⚽ 足球 + 👟 運動靴 ＝ <span class="text-rose-400 font-black">量子球</span></div>
             <div>⚡ 雷電發射器 + 🔋 能量塊 ＝ <span class="text-rose-400 font-black">狂雷電池</span></div>
-            <div>🚀 火箭發射器 + 💣 高爆燃料 ＝ <span class="text-rose-400 font-black">鯊嘴炮</span></div>
+            <div>🚀 火箭發射器 + 💣 高爆燃料 ＝ <span class="text-rose-400 font-black">鯊嘴砲</span></div>
+            <div>🛡️ 守衛者 + 🦾 外骨骼臂甲 ＝ <span class="text-rose-400 font-black">捍衛者</span></div>
+            <div>☢️ 力場發生器 + 🥤 功能飲料 ＝ <span class="text-rose-400 font-black">壓制力場</span></div>
           </div>
         </div>
+
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-quit-battle" class="cartoon-btn py-2.5 bg-rose-600 text-white font-black text-sm">
+          <button id="btn-quit" class="arcade-btn py-2.5 bg-rose-600 text-white font-black text-sm">
             放棄撤退
           </button>
-          <button id="btn-resume-battle" class="cartoon-btn gamepad-focus py-2.5 bg-emerald-500 text-slate-950 font-black text-sm">
+          <button id="btn-resume" class="arcade-btn cursor-selected py-2.5 bg-emerald-500 text-slate-950 font-black text-sm">
             繼續戰鬥 (A / Start)
           </button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== 戰鬥結算彈窗 ==================== -->
-    <div id="modal-gameover" class="hidden absolute inset-0 bg-slate-950/90 z-30 flex flex-col items-center justify-center p-5">
-      <div class="cartoon-card w-full bg-slate-800 p-5 text-center space-y-3">
-        <div id="gameover-icon" class="text-5xl">🏆</div>
-        <h2 id="gameover-title" class="text-2xl font-black text-amber-300 text-outline">防線守衛成功！</h2>
-        <p id="gameover-sub" class="text-xs text-slate-300">成功生存 05:00 並擊潰最終領主</p>
+    <!-- ==================== 6. 戰鬥結算彈窗 ==================== -->
+    <div id="modal-result" class="hidden absolute inset-0 bg-slate-950/90 z-30 flex flex-col items-center justify-center p-4">
+      <div class="arcade-card w-full max-w-md bg-slate-800 p-5 text-center space-y-3">
+        <div id="res-icon" class="text-5xl">🏆</div>
+        <h2 id="res-title" class="text-2xl font-black text-amber-300 text-stroke">防線守衛成功！</h2>
+        <p id="res-sub" class="text-xs text-slate-300">成功生存 05:00 並擊敗最終領主</p>
 
         <div class="bg-slate-950 border-2 border-black rounded-xl p-3 space-y-2 text-sm font-black">
-          <div class="flex justify-between">
-            <span class="text-slate-400">生存時間</span>
-            <span id="res-time" class="text-white">05:00</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">擊殺喪屍</span>
-            <span id="res-kills" class="text-rose-400">0</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">獲得金幣</span>
-            <span id="res-gold" class="text-amber-400">+0</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">通關鑽石獎勵</span>
-            <span id="res-gems" class="text-cyan-400">+0</span>
-          </div>
+          <div class="flex justify-between"><span class="text-slate-400">生存時間</span><span id="res-time">05:00</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">擊殺喪屍</span><span id="res-kills" class="text-rose-400">0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">獲得金幣</span><span id="res-gold" class="text-amber-400">+0</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">通關鑽石</span><span id="res-gems" class="text-cyan-400">+0</span></div>
         </div>
 
-        <button id="btn-back-lobby" class="cartoon-btn gamepad-focus w-full py-3 bg-amber-400 text-slate-950 font-black text-base">
+        <button id="btn-back-lobby" class="arcade-btn cursor-selected w-full py-3 bg-amber-400 text-slate-950 font-black text-base">
           確認並自動存檔 (A / Enter)
         </button>
       </div>
     </div>
 
-    <!-- ==================== 開箱結果與浮動提示 Toast ==================== -->
-    <div id="modal-gacha" class="hidden absolute inset-0 bg-slate-950/88 z-40 flex flex-col items-center justify-center p-5">
-      <div class="cartoon-card w-full bg-slate-800 p-4 text-center space-y-3">
-        <h3 class="text-lg font-black text-amber-300">🎉 軍備補給結果</h3>
-        <div id="gacha-results-grid" class="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto no-scrollbar"></div>
-        <button id="btn-close-gacha" onclick="closeGachaModal()" class="cartoon-btn gamepad-focus w-full py-2.5 bg-emerald-500 text-slate-950 font-black text-sm">
-          收下裝備並存檔 (A / B)
+    <!-- ==================== 7. 設定 / 存檔碼轉移 / 手把與主畫面教學彈窗 ==================== -->
+    <div id="modal-settings" class="hidden absolute inset-0 bg-slate-950/90 z-40 flex flex-col items-center justify-center p-4">
+      <div class="arcade-card w-full max-w-lg bg-slate-800 p-4 space-y-3 max-h-[90dvh] overflow-y-auto no-scrollbar">
+        <div class="flex items-center justify-between border-b-2 border-slate-700 pb-2">
+          <h2 class="text-base font-black text-amber-300">⚙️ 存檔轉移、手把控制與主畫面設定</h2>
+          <button onclick="closeModal('modal-settings')" class="bg-slate-700 border border-black rounded-lg px-2.5 py-1 text-xs font-black text-white">✕ (B/Esc)</button>
+        </div>
+
+        <!-- 電腦 ↔ 手機存檔碼轉移 -->
+        <div class="bg-slate-900 border-2 border-emerald-500/60 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-emerald-400">💾 電腦 ↔ iPhone 進度存檔碼</span>
+            <span id="settings-save-time" class="text-[10px] text-slate-400">已即時同步</span>
+          </div>
+          <button id="btn-copy-save" class="arcade-btn w-full py-2 bg-emerald-500 text-slate-950 text-xs font-black">
+            📋 複製目前存檔碼
+          </button>
+          <div class="flex gap-1.5">
+            <input id="input-save-code" type="text" placeholder="貼上存檔碼還原進度..." class="flex-1 bg-slate-950 border-2 border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+            <button id="btn-import-save" class="arcade-btn bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5 shrink-0">
+              📥 匯入存檔碼
+            </button>
+          </div>
+        </div>
+
+        <!-- 手把與鍵盤對照 -->
+        <div class="bg-slate-900 border-2 border-black rounded-xl p-3 space-y-1.5 text-xs">
+          <div class="font-black text-amber-300">🎮 手把 (Xbox / PS / Switch) & 鍵盤操作</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-200">
+            <div class="bg-slate-950 p-2 rounded-lg"><b>左搖桿 / WASD / 方向鍵</b>：360°移動</div>
+            <div class="bg-slate-950 p-2 rounded-lg"><b>A / ✕ / 空白鍵 / 1~3</b>：升級選技與確認</div>
+            <div class="bg-slate-950 p-2 rounded-lg"><b>LB / RB 或 Q / E</b>：切換大廳分頁</div>
+            <div class="bg-slate-950 p-2 rounded-lg"><b>Start / Esc / P</b>：暫停與查看配方</div>
+          </div>
+        </div>
+
+        <!-- iPhone 主畫面安裝指南 -->
+        <div id="pwa-guide-box" class="bg-sky-950/90 border-2 border-sky-400 rounded-xl p-3 space-y-1 text-xs">
+          <div class="font-black text-sky-300">📲 放到 iPhone 主畫面 (獨立全螢幕 App)</div>
+          <p class="text-[11px] text-slate-200 leading-relaxed">
+            1. 用 iPhone 內建 <b>Safari</b> 開啟你的 GitHub Pages 網址。<br/>
+            2. 點擊底部正中央 <b>「分享 (⬆️)」</b> → 往下滑點 <b>「加入主畫面」</b> → 右上角按 <b>「新增」</b>。<br/>
+            3. 從桌面圖示啟動即可享受全螢幕獨立遊戲與自動存檔！
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-toggle-mute" class="arcade-btn py-2 bg-slate-700 text-white text-xs font-black">🔊 音效：開啟</button>
+          <button id="btn-reset-save" class="arcade-btn py-2 bg-rose-900/80 text-rose-200 text-xs font-black">🔄 重置回第 1 天</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. 商城開箱結果彈窗 & Toast ==================== -->
+    <div id="modal-gacha" class="hidden absolute inset-0 bg-slate-950/88 z-40 flex flex-col items-center justify-center p-4">
+      <div class="arcade-card w-full max-w-md bg-slate-800 p-4 text-center space-y-3">
+        <h3 class="text-lg font-black text-amber-300">🎉 軍備補給箱開啟結果</h3>
+        <div id="gacha-grid" class="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto no-scrollbar"></div>
+        <button onclick="closeModal('modal-gacha')" class="arcade-btn cursor-selected w-full py-2.5 bg-emerald-500 text-slate-950 font-black text-sm">
+          收下裝備並自動存檔 (A / Enter)
         </button>
       </div>
     </div>
 
-    <div id="toast-box" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-950/95 text-amber-300 border-2 border-amber-400 px-4 py-2 rounded-full text-xs font-black z-50 whitespace-nowrap shadow-xl">
-    </div>
+    <div id="toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-950/95 text-amber-300 border-2 border-amber-400 px-4 py-2 rounded-full text-xs font-black z-50 whitespace-nowrap shadow-xl"></div>
   </div>
 
 <script>
 /**
  * ============================================================================
- * 1. iPhone 主畫面 (iOS PWA Standalone) 動態 App 圖示與 Manifest 生成器
+ * 1. iOS PWA 主畫面動態 App 圖示與 Manifest
  * ============================================================================
  */
-function setupIOSWebAppAssets() {
+function initPWA() {
   try {
-    const iconCanvas = document.createElement('canvas');
-    iconCanvas.width = 180;
-    iconCanvas.height = 180;
-    const ictx = iconCanvas.getContext('2d');
+    const c = document.createElement('canvas');
+    c.width = 180;
+    c.height = 180;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 180, 180);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(1, '#b91c1c');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 180, 180);
+    g.strokeStyle = '#facc15';
+    g.lineWidth = 10;
+    g.strokeRect(8, 8, 164, 164);
+    g.font = '72px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('🥷', 90, 82);
+    g.fillStyle = '#facc15';
+    g.fillRect(18, 134, 144, 30);
+    g.fillStyle = '#090d16';
+    g.font = '900 18px sans-serif';
+    g.fillText('噠噠特工', 90, 150);
 
-    const bgGrad = ictx.createLinearGradient(0, 0, 180, 180);
-    bgGrad.addColorStop(0, '#0f172a');
-    bgGrad.addColorStop(0.5, '#1e3a8a');
-    bgGrad.addColorStop(1, '#b91c1c');
-    ictx.fillStyle = bgGrad;
-    ictx.fillRect(0, 0, 180, 180);
+    const iconUrl = c.toDataURL('image/png');
+    document.getElementById('apple-touch-icon').href = iconUrl;
 
-    ictx.strokeStyle = '#facc15';
-    ictx.lineWidth = 10;
-    ictx.strokeRect(8, 8, 164, 164);
-
-    ictx.fillStyle = '#090d16';
-    ictx.beginPath();
-    ictx.arc(90, 82, 52, 0, Math.PI * 2);
-    ictx.fill();
-    ictx.strokeStyle = '#38bdf8';
-    ictx.lineWidth = 5;
-    ictx.stroke();
-
-    ictx.font = '64px sans-serif';
-    ictx.textAlign = 'center';
-    ictx.textBaseline = 'middle';
-    ictx.fillText('🥷', 90, 84);
-
-    ictx.fillStyle = '#facc15';
-    ictx.fillRect(20, 134, 140, 30);
-    ictx.fillStyle = '#090d16';
-    ictx.font = '900 18px sans-serif';
-    ictx.fillText('噠噠特工', 90, 150);
-
-    const pngUrl = iconCanvas.toDataURL('image/png');
-    document.getElementById('apple-touch-icon').href = pngUrl;
-    document.getElementById('favicon-icon').href = pngUrl;
-
-    const manifestObj = {
+    const manifest = {
       name: '噠噠特工',
       short_name: '噠噠特工',
       start_url: '.',
       display: 'standalone',
-      orientation: 'portrait',
       background_color: '#0f172a',
       theme_color: '#0f172a',
-      icons: [{ src: pngUrl, sizes: '180x180', type: 'image/png' }]
+      icons: [{ src: iconUrl, sizes: '180x180', type: 'image/png' }]
     };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-    document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('manifest-link').href = URL.createObjectURL(blob);
   } catch (e) {}
 }
 
 /**
  * ============================================================================
- * 2. Web Audio API 合成音效引擎 (無需外部音檔)
+ * 2. Web Audio API 合成音效引擎
  * ============================================================================
  */
-class SoundEngine {
+class SoundFX {
   constructor() {
     this.ctx = null;
     this.muted = false;
   }
-
-  init() {
+  unlock() {
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume();
-    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   }
-
-  play(type) {
+  play(kind) {
     if (this.muted) return;
-    this.init();
+    this.unlock();
     if (!this.ctx) return;
-
-    const now = this.ctx.currentTime;
+    const t = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.connect(gain);
     gain.connect(this.ctx.destination);
 
-    switch (type) {
-      case 'shoot':
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(540, now);
-        osc.frequency.exponentialRampToValueAtTime(170, now + 0.06);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        osc.start(now);
-        osc.stop(now + 0.06);
-        break;
-      case 'slash':
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.11);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        osc.start(now);
-        osc.stop(now + 0.11);
-        break;
-      case 'hit':
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(135, now);
-        osc.frequency.exponentialRampToValueAtTime(50, now + 0.05);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.start(now);
-        osc.stop(now + 0.05);
-        break;
-      case 'gem':
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(860 + Math.random() * 240, now);
-        osc.frequency.exponentialRampToValueAtTime(1350, now + 0.07);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        osc.start(now);
-        osc.stop(now + 0.07);
-        break;
-      case 'levelup':
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.setValueAtTime(554, now + 0.07);
-        osc.frequency.setValueAtTime(659, now + 0.14);
-        osc.frequency.setValueAtTime(880, now + 0.21);
-        gain.gain.setValueAtTime(0.13, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        osc.start(now);
-        osc.stop(now + 0.38);
-        break;
-      case 'boom':
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(125, now);
-        osc.frequency.exponentialRampToValueAtTime(28, now + 0.26);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        osc.start(now);
-        osc.stop(now + 0.26);
-        break;
-      case 'lightning':
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(920, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.13);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        osc.start(now);
-        osc.stop(now + 0.13);
-        break;
-      case 'chest':
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.07);
-        osc.frequency.setValueAtTime(784, now + 0.14);
-        osc.frequency.setValueAtTime(1046, now + 0.21);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.35);
-        break;
+    if (kind === 'shoot') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, t);
+      osc.frequency.exponentialRampToValueAtTime(160, t + 0.06);
+      gain.gain.setValueAtTime(0.06, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    } else if (kind === 'slash') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(360, t);
+      osc.frequency.exponentialRampToValueAtTime(85, t + 0.11);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      osc.start(t);
+      osc.stop(t + 0.11);
+    } else if (kind === 'gem') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880 + Math.random() * 220, t);
+      osc.frequency.exponentialRampToValueAtTime(1380, t + 0.07);
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      osc.start(t);
+      osc.stop(t + 0.07);
+    } else if (kind === 'levelup') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, t);
+      osc.frequency.setValueAtTime(554, t + 0.07);
+      osc.frequency.setValueAtTime(659, t + 0.14);
+      osc.frequency.setValueAtTime(880, t + 0.21);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    } else if (kind === 'boom') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(130, t);
+      osc.frequency.exponentialRampToValueAtTime(28, t + 0.25);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      osc.start(t);
+      osc.stop(t + 0.25);
+    } else if (kind === 'hit') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(140, t);
+      osc.frequency.exponentialRampToValueAtTime(55, t + 0.05);
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      osc.start(t);
+      osc.stop(t + 0.05);
     }
   }
 }
-const sfx = new SoundEngine();
+const sfx = new SoundFX();
 
 /**
  * ============================================================================
- * 3. HTML5 Gamepad API 遊戲手把與鍵盤統一輸入控制器
- * ============================================================================
- */
-const gamepadMgr = {
-  connected: false,
-  padName: '',
-  moveX: 0,
-  moveY: 0,
-  prevButtons: [],
-  navCooldown: 0
-};
-
-let levelupSelectedIndex = 0;
-let levelupCurrentChoices = [];
-
-window.addEventListener('gamepadconnected', (e) => {
-  gamepadMgr.connected = true;
-  gamepadMgr.padName = e.gamepad.id || '無線遊戲手把';
-  updateGamepadBadge();
-  showToast(`🎮 手把已連線：${gamepadMgr.padName.slice(0, 22)}`);
-});
-
-window.addEventListener('gamepaddisconnected', () => {
-  gamepadMgr.connected = false;
-  gamepadMgr.padName = '';
-  gamepadMgr.moveX = 0;
-  gamepadMgr.moveY = 0;
-  updateGamepadBadge();
-  showToast('🎮 遊戲手把已中斷連線');
-});
-
-function updateGamepadBadge() {
-  const pill = document.getElementById('gamepad-pill');
-  const txt = document.getElementById('gamepad-status-text');
-  const settingsBadge = document.getElementById('settings-gamepad-badge');
-
-  if (gamepadMgr.connected) {
-    if (pill) {
-      pill.className = 'flex items-center gap-1 bg-emerald-950/90 border border-emerald-400 rounded-lg px-2 py-0.5 text-[10px] font-black text-emerald-300 truncate flex-1 min-w-0';
-    }
-    if (txt) txt.textContent = `手把已連線 (${gamepadMgr.padName.slice(0, 14)})`;
-    if (settingsBadge) {
-      settingsBadge.textContent = '🟢 已連線';
-      settingsBadge.className = 'text-[10px] font-black bg-emerald-950 border border-emerald-400 px-2 py-0.5 rounded text-emerald-300';
-    }
-  } else {
-    if (pill) {
-      pill.className = 'flex items-center gap-1 bg-slate-900/95 border border-slate-700 rounded-lg px-2 py-0.5 text-[10px] font-bold text-slate-400 truncate flex-1 min-w-0';
-    }
-    if (txt) txt.textContent = '按手把任一鍵啟用';
-    if (settingsBadge) {
-      settingsBadge.textContent = '⚪ 未偵測到 (按任一鍵喚醒)';
-      settingsBadge.className = 'text-[10px] font-black bg-slate-900 px-2 py-0.5 rounded text-slate-400';
-    }
-  }
-}
-
-function pollGamepad(dt) {
-  if (!navigator.getGamepads) return;
-  const pads = navigator.getGamepads();
-  let pad = null;
-  for (let i = 0; i < pads.length; i++) {
-    if (pads[i] && pads[i].connected) {
-      pad = pads[i];
-      break;
-    }
-  }
-
-  if (!pad) {
-    if (gamepadMgr.connected) {
-      gamepadMgr.connected = false;
-      updateGamepadBadge();
-    }
-    gamepadMgr.moveX = 0;
-    gamepadMgr.moveY = 0;
-    return;
-  }
-
-  if (!gamepadMgr.connected) {
-    gamepadMgr.connected = true;
-    gamepadMgr.padName = pad.id || '遊戲手把';
-    updateGamepadBadge();
-  }
-
-  if (gamepadMgr.navCooldown > 0) gamepadMgr.navCooldown -= dt;
-
-  // 左搖桿 (axes[0], axes[1]) + 死區 0.18
-  const deadzone = 0.18;
-  let ax = pad.axes[0] || 0;
-  let ay = pad.axes[1] || 0;
-  if (Math.abs(ax) < deadzone) ax = 0;
-  if (Math.abs(ay) < deadzone) ay = 0;
-
-  // 十字鍵 D-Pad (12:上, 13:下, 14:左, 15:右)
-  const dUp = pad.buttons[12]?.pressed;
-  const dDown = pad.buttons[13]?.pressed;
-  const dLeft = pad.buttons[14]?.pressed;
-  const dRight = pad.buttons[15]?.pressed;
-
-  let mx = ax;
-  let my = ay;
-  if (dLeft) mx = -1;
-  if (dRight) mx = 1;
-  if (dUp) my = -1;
-  if (dDown) my = 1;
-
-  const len = Math.hypot(mx, my);
-  if (len > 1) {
-    mx /= len;
-    my /= len;
-  }
-  gamepadMgr.moveX = mx;
-  gamepadMgr.moveY = my;
-
-  // 邊緣觸發 (Just Pressed)
-  const isJustPressed = (idx) => {
-    const curr = !!pad.buttons[idx]?.pressed;
-    const prev = !!gamepadMgr.prevButtons[idx];
-    return curr && !prev;
-  };
-
-  // 0: A / Cross, 1: B / Circle, 2: X / Square, 3: Y / Triangle
-  // 4: LB / L1, 5: RB / R1, 8: Select/Back, 9: Start/Options
-  const btnA = isJustPressed(0);
-  const btnB = isJustPressed(1);
-  const btnY = isJustPressed(3);
-  const btnLB = isJustPressed(4);
-  const btnRB = isJustPressed(5);
-  const btnStart = isJustPressed(9);
-
-  // 儲存本幀按鍵狀態
-  gamepadMgr.prevButtons = pad.buttons.map(b => !!b.pressed);
-
-  // 方向選單導航訊號 (支援搖桿上下左右與十字鍵)
-  let navDelta = 0;
-  if (gamepadMgr.navCooldown <= 0) {
-    if (dUp || dLeft || ay < -0.55 || ax < -0.55) {
-      navDelta = -1;
-      gamepadMgr.navCooldown = 0.22;
-    } else if (dDown || dRight || ay > 0.55 || ax > 0.55) {
-      navDelta = 1;
-      gamepadMgr.navCooldown = 0.22;
-    }
-  }
-
-  handleControllerUIActions({ btnA, btnB, btnY, btnLB, btnRB, btnStart, navDelta });
-}
-
-function handleControllerUIActions({ btnA, btnB, btnY, btnLB, btnRB, btnStart, navDelta }) {
-  const inBattle = !document.getElementById('battle-view').classList.contains('hidden');
-
-  if (inBattle && battleState) {
-    // 1. 升級三選一彈窗開啟中
-    const levelupModal = document.getElementById('modal-levelup');
-    if (!levelupModal.classList.contains('hidden')) {
-      if (navDelta !== 0 && levelupCurrentChoices.length > 0) {
-        levelupSelectedIndex = (levelupSelectedIndex + navDelta + levelupCurrentChoices.length) % levelupCurrentChoices.length;
-        highlightLevelUpCard();
-        sfx.play('gem');
-      }
-      if (btnA && levelupCurrentChoices[levelupSelectedIndex]) {
-        selectLevelUpChoice(levelupCurrentChoices[levelupSelectedIndex]);
-      }
-      if (btnY && !battleState.rerollUsed) {
-        document.getElementById('btn-reroll-skills').click();
-      }
-      return;
-    }
-
-    // 2. 頭目寶箱彈窗開啟中
-    const chestModal = document.getElementById('modal-chest');
-    if (!chestModal.classList.contains('hidden')) {
-      if (btnA) {
-        const chestBtn = document.getElementById('btn-chest-action');
-        if (!chestBtn.disabled) chestBtn.click();
-      }
-      return;
-    }
-
-    // 3. 結算畫面開啟中
-    const gameoverModal = document.getElementById('modal-gameover');
-    if (!gameoverModal.classList.contains('hidden')) {
-      if (btnA || btnB) {
-        document.getElementById('btn-back-lobby').click();
-      }
-      return;
-    }
-
-    // 4. 暫停視窗切換
-    const pauseModal = document.getElementById('modal-pause');
-    if (!pauseModal.classList.contains('hidden')) {
-      if (btnA || btnStart || btnB) {
-        document.getElementById('btn-resume-battle').click();
-      }
-      return;
-    } else if (btnStart) {
-      document.getElementById('btn-pause-game').click();
-      return;
-    }
-    return;
-  }
-
-  // ===== 大廳模式下的手把操作 =====
-  const settingsModal = document.getElementById('modal-settings');
-  if (!settingsModal.classList.contains('hidden')) {
-    if (btnB || btnStart) closeSettingsModal();
-    return;
-  }
-
-  const gachaModal = document.getElementById('modal-gacha');
-  if (!gachaModal.classList.contains('hidden')) {
-    if (btnA || btnB) closeGachaModal();
-    return;
-  }
-
-  // LB / RB 切換底部五個分頁
-  const tabOrder = ['shop', 'equip', 'battle', 'talent', 'challenge'];
-  if (btnLB || btnRB) {
-    const curIdx = tabOrder.indexOf(currentTab);
-    const step = btnRB ? 1 : -1;
-    const nextTab = tabOrder[(curIdx + step + tabOrder.length) % tabOrder.length];
-    sfx.init();
-    switchTab(nextTab);
-    return;
-  }
-
-  // 戰鬥主分頁：左右切換章節，A 開始戰鬥
-  if (currentTab === 'battle') {
-    if (navDelta === -1) document.getElementById('btn-prev-chapter').click();
-    if (navDelta === 1) document.getElementById('btn-next-chapter').click();
-    if (btnA) {
-      sfx.init();
-      startBattle(false);
-    }
-  } else if (currentTab === 'challenge' && btnA) {
-    sfx.init();
-    startBattle(true);
-  }
-}
-
-function closeSettingsModal() {
-  document.getElementById('modal-settings').classList.add('hidden');
-}
-
-function closeGachaModal() {
-  document.getElementById('modal-gacha').classList.add('hidden');
-}
-
-/**
- * ============================================================================
- * 4. 遊戲核心資料庫：章節、武器、被動、EVO 超武、每日排程
+ * 3. 核心資料庫：章節、10 種武器 + 10 種紅色 EVO 超武、被動補給
  * ============================================================================
  */
 const CHAPTERS = [
-  { id: 1, name: '試煉街道・喪屍圍城', unlockDay: 1, emoji: '🧟‍♂️💥🥷', bgColor: '#172536', gridColor: 'rgba(74, 222, 128, 0.11)', bannerClass: 'from-emerald-900 via-teal-900 to-slate-900', hpMult: 1.0 },
-  { id: 2, name: '寂靜工廠・機械異變', unlockDay: 5, emoji: '🏭🤖🔥', bgColor: '#1f1d2b', gridColor: 'rgba(251, 146, 60, 0.11)', bannerClass: 'from-amber-900 via-orange-950 to-slate-900', hpMult: 1.45 },
-  { id: 3, name: '末日都會・暗夜狂潮', unlockDay: 5, emoji: '🌃👾⚡', bgColor: '#15192b', gridColor: 'rgba(168, 85, 247, 0.14)', bannerClass: 'from-indigo-900 via-purple-950 to-slate-900', hpMult: 1.95 }
+  { id: 1, name: '第1章・荒蕪都市', unlockDay: 1, emoji: '🧟‍♂️💥🥷', bg: '#162232', grid: 'rgba(74, 222, 128, 0.11)', banner: 'from-emerald-900 via-teal-900 to-slate-900', hpMult: 1.0 },
+  { id: 2, name: '第2章・生化研究所', unlockDay: 3, emoji: '🧪🤖🔥', bg: '#18202c', grid: 'rgba(56, 189, 248, 0.12)', banner: 'from-sky-900 via-indigo-950 to-slate-900', hpMult: 1.45 },
+  { id: 3, name: '第3章・末日沙漠', unlockDay: 4, emoji: '🦂🏜️⚡', bg: '#261d17', grid: 'rgba(251, 191, 36, 0.12)', banner: 'from-amber-900 via-orange-950 to-slate-900', hpMult: 1.95 }
 ];
 
-const WEAPON_DB = {
+const WEAPONS = {
   kunai: {
-    id: 'kunai', name: '苦無', icon: '🗡️', unlockDay: 1,
-    passiveId: 'scroll', evoName: '幽靈手裡劍', evoIcon: '💠',
-    desc: '自動追蹤並射擊最近的敵人',
-    evoDesc: '超武進化！無冷卻高速連發追蹤手裡劍'
+    id: 'kunai', name: '苦無', icon: '🗡️', unlockDay: 1, passiveId: 'scroll',
+    evoName: '幽靈手裏劍', evoIcon: '💠',
+    desc: '自動鎖定最近敵人快速投擲飛刀',
+    evoDesc: '超武進化！無間斷高速連發追蹤手裏劍'
   },
   katana: {
-    id: 'katana', name: '太刀', icon: '⚔️', unlockDay: 1,
-    passiveId: 'vest', evoName: '妖刀・血櫻', evoIcon: '🌸',
-    desc: '向前方揮出強力劍氣斬擊並擊退敵人',
-    evoDesc: '超武進化！前後雙向猩紅劍氣波，命中回復生命'
+    id: 'katana', name: '太刀', icon: '⚔️', unlockDay: 1, passiveId: 'vest',
+    evoName: '妖刀・血櫻', evoIcon: '🌸',
+    desc: '向前揮出大範圍劍氣並擊退怪物',
+    evoDesc: '超武進化！前後雙向猩紅劍氣波並附帶吸血'
   },
   shotgun: {
-    id: 'shotgun', name: '霰彈槍', icon: '🔫', unlockDay: 1,
-    passiveId: 'bullet', evoName: '加特林', evoIcon: '🔥',
-    desc: '朝面朝方向發射扇形高威力散彈',
-    evoDesc: '超武進化！無間斷高速傾瀉重機槍彈幕'
+    id: 'shotgun', name: '霰彈槍', icon: '🔫', unlockDay: 1, passiveId: 'hefuel',
+    evoName: '加特林機槍', evoIcon: '🔥',
+    desc: '朝面朝方向發射扇形高爆發散彈',
+    evoDesc: '超武進化！超高速穿透重機槍狂暴彈幕'
   },
-  guardian: {
-    id: 'guardian', name: '守衛者', icon: '🛡️', unlockDay: 1,
-    passiveId: 'exo', evoName: '捍衛者', evoIcon: '☀️',
-    desc: '召喚旋轉刀輪環繞自身並擊退怪物',
-    evoDesc: '超武進化！常駐永不消失的高速烈焰刀輪'
+  bat: {
+    id: 'bat', name: '棒球棍', icon: '🏏', unlockDay: 1, passiveId: 'fitness',
+    evoName: '露西爾', evoIcon: '🩸',
+    desc: '近身強力揮擊造成高額擊退與傷害',
+    evoDesc: '超武進化！360° 環形震盪波與流血重擊'
+  },
+  revolver: {
+    id: 'revolver', name: '左輪手槍', icon: '🤠', unlockDay: 1, passiveId: 'bullet',
+    evoName: '雙發死神', evoIcon: '💀',
+    desc: '發射高暴擊穿透子彈重創直線敵人',
+    evoDesc: '超武進化！雙持左輪高頻連射毀滅彈頭'
   },
   soccer: {
-    id: 'soccer', name: '足球', icon: '⚽', unlockDay: 2,
-    passiveId: 'shoes', evoName: '量子球', evoIcon: '🔮',
-    desc: '發射在螢幕邊緣高速反彈的穿透足球',
-    evoDesc: '超武進化！極速分裂量子能量球轟炸全場'
+    id: 'soccer', name: '足球', icon: '⚽', unlockDay: 2, passiveId: 'shoes',
+    evoName: '量子球', evoIcon: '🔮',
+    desc: '踢出在螢幕邊界高速反彈的穿透足球',
+    evoDesc: '超武進化！分裂多顆極速量子能量球轟炸'
   },
   lightning: {
-    id: 'lightning', name: '雷電發射器', icon: '⚡', unlockDay: 3,
-    passiveId: 'cube', evoName: '狂雷電池', evoIcon: '🌩️',
-    desc: '召喚高壓閃電隨機劈擊場上敵人',
-    evoDesc: '超武進化！高頻連鎖雷暴轟擊敵群'
+    id: 'lightning', name: '雷電發射器', icon: '⚡', unlockDay: 3, passiveId: 'cube',
+    evoName: '狂雷電池', evoIcon: '🌩️',
+    desc: '召喚落雷隨機轟擊場上敵群',
+    evoDesc: '超武進化！高頻電漿連鎖雷暴持續轟炸'
   },
   rocket: {
-    id: 'rocket', name: '火箭發射器', icon: '🚀', unlockDay: 4,
-    passiveId: 'hefuel', evoName: '鯊嘴炮', evoIcon: '🦈',
-    desc: '發射強力追蹤飛彈造成範圍大爆炸',
-    evoDesc: '超武進化！巨型鯊嘴導彈毀滅性全屏震爆'
+    id: 'rocket', name: '火箭發射器', icon: '🚀', unlockDay: 4, passiveId: 'hefuel',
+    evoName: '鯊嘴砲', evoIcon: '🦈',
+    desc: '發射重型追蹤飛彈造成範圍大爆炸',
+    evoDesc: '超武進化！巨型集束鯊嘴導彈全屏震爆'
+  },
+  guardian: {
+    id: 'guardian', name: '守衛者', icon: '🛡️', unlockDay: 5, passiveId: 'exo',
+    evoName: '捍衛者', evoIcon: '☀️',
+    desc: '召喚旋轉刀輪環繞特工並擊退敵人',
+    evoDesc: '超武進化！永久常駐高速烈焰鋸輪護盾'
+  },
+  forcefield: {
+    id: 'forcefield', name: '力場發生器', icon: '☢️', unlockDay: 5, passiveId: 'drink',
+    evoName: '壓制力場', evoIcon: '🟣',
+    desc: '在周圍生成持續傷害與減速能量圈',
+    evoDesc: '超武進化！超大範圍劇毒高壓減速力場'
   }
 };
 
-const PASSIVE_DB = {
-  scroll: { id: 'scroll', name: '甲賀忍法帖', icon: '📜', unlockDay: 1, desc: '經驗值獲取提升 +12% / 級' },
-  vest:   { id: 'vest',   name: '浪人鎧甲', icon: '🦺', unlockDay: 1, desc: '受到的怪物傷害減少 -10% / 級' },
-  bullet: { id: 'bullet', name: '強力彈頭', icon: '💥', unlockDay: 1, desc: '所有武器傷害提升 +12% / 級' },
-  exo:    { id: 'exo',    name: '外骨骼臂甲', icon: '🦾', unlockDay: 1, desc: '攻擊持續時間 +12% / 級' },
-  shoes:  { id: 'shoes',  name: '運動靴', icon: '👟', unlockDay: 2, desc: '特工移動速度 +10% / 級' },
-  cube:   { id: 'cube',   name: '能量塊', icon: '🔋', unlockDay: 3, desc: '武器攻擊冷卻縮減 -8% / 級' },
-  hefuel: { id: 'hefuel', name: '高爆燃料', icon: '💣', unlockDay: 4, desc: '彈藥體積與攻擊範圍 +12% / 級' },
-  magnet: { id: 'magnet', name: '強力磁鐵', icon: '🧲', unlockDay: 5, desc: '寶石與金幣拾取半徑 +35% / 級' }
-};
-
-const DAY_SCHEDULE_INFO = {
-  1: '基礎武裝・試煉街道・v0.1商城',
-  2: '解鎖基因天賦樹 + 足球/運動靴',
-  3: '解鎖裝備與合成 + 雷電/能量塊',
-  4: '解鎖離線巡邏 + 火箭發射器/高爆燃料',
-  5: '解鎖每日挑戰 + 第2/3章 + 強力磁鐵'
+const PASSIVES = {
+  scroll:  { id: 'scroll',  name: '甲賀忍法帖', icon: '📜', unlockDay: 1, desc: '戰鬥經驗值獲取 +12% / 級' },
+  vest:    { id: 'vest',    name: '浪人鎧甲',   icon: '🦺', unlockDay: 1, desc: '受到怪物傷害減免 +10% / 級' },
+  hefuel:  { id: 'hefuel',  name: '高爆燃料',   icon: '💣', unlockDay: 1, desc: '武器彈藥體積與範圍 +12% / 級' },
+  fitness: { id: 'fitness', name: '健身指南',   icon: '📘', unlockDay: 1, desc: '最大生命值上限 +18% / 級' },
+  bullet:  { id: 'bullet',  name: '強力彈頭',   icon: '💥', unlockDay: 1, desc: '所有武器攻擊傷害 +12% / 級' },
+  shoes:   { id: 'shoes',   name: '運動靴',     icon: '👟', unlockDay: 2, desc: '特工移動速度 +10% / 級' },
+  cube:    { id: 'cube',    name: '能量塊',     icon: '🔋', unlockDay: 3, desc: '所有武器攻擊冷卻 -8% / 級' },
+  exo:     { id: 'exo',     name: '外骨骼臂甲', icon: '🦾', unlockDay: 4, desc: '武器效果持續時間 +14% / 級' },
+  drink:   { id: 'drink',   name: '功能飲料',   icon: '🥤', unlockDay: 5, desc: '每 5 秒自動恢復 2% 最大生命 / 級' }
 };
 
 const EQUIP_SLOTS = [
-  { key: 'weapon', name: '武器', icon: '🗡️', stat: 'atk' },
+  { key: 'weapon',   name: '武器', icon: '🗡️', stat: 'atk' },
   { key: 'necklace', name: '項鍊', icon: '📿', stat: 'atk' },
-  { key: 'gloves', name: '手套', icon: '🧤', stat: 'atk' },
-  { key: 'armor', name: '戰衣', icon: '🦺', stat: 'hp' },
-  { key: 'belt', name: '腰帶', icon: '🎗️', stat: 'hp' },
-  { key: 'boots', name: '戰靴', icon: '👢', stat: 'hp' }
+  { key: 'gloves',   name: '手套', icon: '🧤', stat: 'atk' },
+  { key: 'armor',    name: '戰衣', icon: '🦺', stat: 'hp' },
+  { key: 'belt',     name: '腰帶', icon: '🎗️', stat: 'hp' },
+  { key: 'boots',    name: '戰靴', icon: '👢', stat: 'hp' }
 ];
 
-const RARITY_ORDER = ['white', 'green', 'blue', 'purple'];
-const RARITY_STYLE = {
-  white:  { label: '普通(白)', border: 'border-slate-300', bg: 'bg-slate-700', mult: 1.0 },
-  green:  { label: '精良(綠)', border: 'border-emerald-400', bg: 'bg-emerald-900/75', mult: 1.35 },
-  blue:   { label: '稀有(藍)', border: 'border-sky-400', bg: 'bg-sky-900/75', mult: 1.8 },
-  purple: { label: '史詩(紫)', border: 'border-purple-400', bg: 'bg-purple-900/80', mult: 2.5 }
+const RARITIES = ['common', 'good', 'rare', 'epic', 'legendary'];
+const RARITY_META = {
+  common:    { label: '普通(白)', border: 'border-slate-300',   bg: 'bg-slate-700',       mult: 1.0 },
+  good:      { label: '精良(綠)', border: 'border-emerald-400', bg: 'bg-emerald-900/80',  mult: 1.35 },
+  rare:      { label: '稀有(藍)', border: 'border-sky-400',     bg: 'bg-sky-900/80',      mult: 1.8 },
+  epic:      { label: '史詩(紫)', border: 'border-purple-400',  bg: 'bg-purple-900/85',   mult: 2.45 },
+  legendary: { label: '傳說(金)', border: 'border-amber-400',   bg: 'bg-amber-900/85',    mult: 3.3 }
 };
 
 /**
  * ============================================================================
- * 5. 三重自動存檔引擎 (localStorage + IndexedDB + iOS 生命週期掛鉤 + Base64 匯出匯入)
+ * 4. 三重自動存檔系統 (相容 dada_survivor_save_v1 + IndexedDB + Base64 轉移)
  * ============================================================================
  */
-const SAVE_KEY = 'dada_survivor_autosave_v2';
+const STORAGE_KEY = 'dada_survivor_save_v1';
 const IDB_NAME = 'DadaSurvivorDB';
 const IDB_STORE = 'saves';
 
-function getDefaultSave() {
+function createInitialSave() {
   return {
-    version: 2,
-    firstPlayTimestamp: Date.now(),
-    simulatedBonusDays: 0,
-    selectedChapter: 1,
-    clearedChapters: [],
-    gold: 1500,
+    firstPlayDate: new Date().toISOString(),
+    bonusDays: 0,
+    chapterId: 1,
+    gold: 1200,
     gems: 320,
     energy: 30,
     maxEnergy: 30,
-    blueprints: 6,
-    bestTimeSec: 0,
-    lastFreeClaimDate: '',
-    lastPatrolClaimTime: Date.now(),
+    designs: 6,
+    bestTime: 0,
+    lastFreeDate: '',
+    lastPatrolTime: Date.now(),
     muted: false,
-    lastSavedAt: Date.now(),
-    talents: {
-      atk: 0,
-      hp: 0,
-      armor: 0,
-      speed: 0,
-      exp: 0
-    },
+    talents: { atk: 0, hp: 0, armor: 0, speed: 0, magnet: 0, crit: 0 },
     equipped: {
-      weapon: 'eq_init_1',
+      weapon: 'init_w1',
       necklace: null,
       gloves: null,
-      armor: 'eq_init_2',
+      armor: 'init_a1',
       belt: null,
       boots: null
     },
     inventory: [
-      { uid: 'eq_init_1', code: 'w_kunai', slot: 'weapon', name: '精鋼苦無', icon: '🗡️', rarity: 'green', level: 1, baseVal: 26 },
-      { uid: 'eq_init_2', code: 'a_vest', slot: 'armor', name: '特勤防彈衣', icon: '🦺', rarity: 'white', level: 1, baseVal: 180 }
+      { uid: 'init_w1', code: 'w_kunai', slot: 'weapon', name: '精鋼苦無', icon: '🗡️', rarity: 'good', level: 1, base: 28 },
+      { uid: 'init_a1', code: 'a_vest',  slot: 'armor',  name: '特勤防彈衣', icon: '🦺', rarity: 'common', level: 1, base: 180 }
     ]
   };
 }
 
-let saveData = loadFromLocalStorage();
-
-function loadFromLocalStorage() {
+let state = (() => {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return getDefaultSave();
-    const parsed = JSON.parse(raw);
-    return { ...getDefaultSave(), ...parsed };
-  } catch (e) {
-    return getDefaultSave();
-  }
-}
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return { ...createInitialSave(), ...JSON.parse(raw) };
+  } catch (e) {}
+  return createInitialSave();
+})();
 
-function writeToIndexedDB(data) {
-  try {
-    if (!window.indexedDB) return;
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = (e) => {
+function openIDB(version) {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+    const req = version ? indexedDB.open(IDB_NAME, version) : indexedDB.open(IDB_NAME);
+    req.onupgradeneeded = e => {
       const db = e.target.result;
       if (!db.objectStoreNames.contains(IDB_STORE)) {
         db.createObjectStore(IDB_STORE);
       }
     };
-    req.onsuccess = (e) => {
+    req.onsuccess = e => {
       const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        const nextVersion = db.version + 1;
+        db.close();
+        openIDB(nextVersion).then(resolve, reject);
+      } else {
+        resolve(db);
+      }
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function saveToIDB(data) {
+  openIDB().then(db => {
+    try {
       const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put(data, SAVE_KEY);
-    };
-  } catch (e) {}
+      tx.objectStore(IDB_STORE).put(data, 'main');
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
+    } catch (e) {
+      db.close();
+    }
+  }).catch(() => {});
 }
 
-function recoverFromIndexedDBIfNeeded() {
-  try {
-    if (!window.indexedDB) return;
-    const hasLocal = !!localStorage.getItem(SAVE_KEY);
-    if (hasLocal) return;
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onsuccess = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) return;
+function restoreFromIDBIfEmpty() {
+  if (!window.indexedDB || localStorage.getItem(STORAGE_KEY)) return;
+  openIDB().then(db => {
+    try {
       const tx = db.transaction(IDB_STORE, 'readonly');
-      const getReq = tx.objectStore(IDB_STORE).get(SAVE_KEY);
+      const getReq = tx.objectStore(IDB_STORE).get('main');
       getReq.onsuccess = () => {
-        if (getReq.result && getReq.result.firstPlayTimestamp) {
-          saveData = { ...getDefaultSave(), ...getReq.result };
-          localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-          sfx.muted = !!saveData.muted;
-          refreshLobbyUI();
-          showToast('💾 已從本機備援庫自動恢復你的遊戲紀錄！');
+        if (getReq.result && getReq.result.firstPlayDate) {
+          state = { ...createInitialSave(), ...getReq.result };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          sfx.muted = !!state.muted;
+          renderLobby();
+          showToast('💾 已從本機備援資料庫自動恢復進度！');
         }
       };
-    };
-  } catch (e) {}
-}
-
-function autoSaveNow() {
-  saveData.lastSavedAt = Date.now();
-  saveData.muted = sfx.muted;
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-  } catch (e) {}
-  writeToIndexedDB(saveData);
-  updateAutoSaveIndicator();
-}
-
-function updateAutoSaveIndicator() {
-  const d = new Date(saveData.lastSavedAt || Date.now());
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  const ss = String(d.getSeconds()).padStart(2, '0');
-  const timeStr = `${hh}:${mm}:${ss}`;
-
-  const pill = document.getElementById('autosave-pill');
-  const txt = document.getElementById('autosave-text');
-  if (txt) txt.textContent = `已存檔 ${timeStr}`;
-  if (pill) {
-    pill.classList.remove('save-flash');
-    void pill.offsetWidth;
-    pill.classList.add('save-flash');
-  }
-  const settingsTime = document.getElementById('settings-last-save-time');
-  if (settingsTime) settingsTime.textContent = timeStr;
-}
-
-window.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') autoSaveNow();
-});
-window.addEventListener('pagehide', () => autoSaveNow());
-window.addEventListener('beforeunload', () => autoSaveNow());
-
-function encodeSaveToBase64(obj) {
-  const jsonStr = JSON.stringify(obj);
-  const bytes = new TextEncoder().encode(jsonStr);
-  let binStr = '';
-  bytes.forEach(b => { binStr += String.fromCharCode(b); });
-  return btoa(binStr);
-}
-
-function decodeBase64ToSave(b64) {
-  const binStr = atob(b64.trim());
-  const bytes = new Uint8Array(binStr.length);
-  for (let i = 0; i < binStr.length; i++) {
-    bytes[i] = binStr.charCodeAt(i);
-  }
-  const jsonStr = new TextDecoder().decode(bytes);
-  return JSON.parse(jsonStr);
-}
-
-function getCurrentDay() {
-  const msPerDay = 24 * 60 * 60 * 1000;
-  const realDays = Math.floor((Date.now() - saveData.firstPlayTimestamp) / msPerDay) + 1;
-  return Math.min(5, Math.max(1, realDays + (saveData.simulatedBonusDays || 0)));
-}
-
-function showToast(msg) {
-  const box = document.getElementById('toast-box');
-  box.textContent = msg;
-  box.classList.remove('hidden');
-  clearTimeout(box._timer);
-  box._timer = setTimeout(() => box.classList.add('hidden'), 2400);
-}
-
-/**
- * ============================================================================
- * 6. 大廳 UI 渲染、天賦、裝備三合一合成與離線巡邏邏輯
- * ============================================================================
- */
-let currentTab = 'battle';
-
-function calculatePlayerStats() {
-  let baseAtk = 100 + (saveData.talents.atk || 0) * 20;
-  let baseHp = 1000 + (saveData.talents.hp || 0) * 160;
-  let armorBonus = (saveData.talents.armor || 0) * 0.03;
-  let speedMult = 1 + (saveData.talents.speed || 0) * 0.04;
-  let expTalentMult = 1 + (saveData.talents.exp || 0) * 0.08;
-
-  if (getCurrentDay() >= 3) {
-    Object.values(saveData.equipped).forEach(uid => {
-      if (!uid) return;
-      const item = saveData.inventory.find(i => i.uid === uid);
-      if (!item) return;
-      const rMult = RARITY_STYLE[item.rarity].mult;
-      const val = Math.round(item.baseVal * rMult * (1 + (item.level - 1) * 0.22));
-      const slotInfo = EQUIP_SLOTS.find(s => s.key === item.slot);
-      if (slotInfo && slotInfo.stat === 'atk') baseAtk += val;
-      if (slotInfo && slotInfo.stat === 'hp') baseHp += val;
-    });
-  }
-
-  return { atk: baseAtk, hp: baseHp, armorBonus, speedMult, expTalentMult };
-}
-
-function refreshLobbyUI() {
-  const day = getCurrentDay();
-  document.getElementById('ui-energy').textContent = `${saveData.energy}/${saveData.maxEnergy}`;
-  document.getElementById('ui-gold').textContent = saveData.gold.toLocaleString();
-  document.getElementById('ui-gems').textContent = saveData.gems.toLocaleString();
-  document.getElementById('ui-day-num').textContent = day;
-  document.getElementById('ui-day-desc').textContent = DAY_SCHEDULE_INFO[day] || '全內容已解鎖';
-
-  // 若天數低於 5，強制章節停留在第 1 章
-  if (day < 5 && saveData.selectedChapter > 1) {
-    saveData.selectedChapter = 1;
-  }
-
-  const ch = CHAPTERS.find(c => c.id === saveData.selectedChapter) || CHAPTERS[0];
-  document.getElementById('ui-chapter-badge').textContent = `第 ${ch.id} 章`;
-  document.getElementById('ui-chapter-title').textContent = ch.name;
-  document.getElementById('ui-chapter-emoji').textContent = ch.emoji;
-  const banner = document.getElementById('ui-chapter-banner');
-  banner.className = `w-full h-32 rounded-xl bg-gradient-to-b ${ch.bannerClass} border-2 border-black flex flex-col items-center justify-center relative overflow-hidden my-1`;
-
-  const bm = String(Math.floor(saveData.bestTimeSec / 60)).padStart(2, '0');
-  const bs = String(Math.floor(saveData.bestTimeSec % 60)).padStart(2, '0');
-  document.getElementById('ui-best-time').textContent = `${bm}:${bs}`;
-
-  // 底部導覽列鎖定徽章
-  const lockMap = {
-    'nav-talent': day < 2,
-    'nav-equip': day < 3,
-    'nav-challenge': day < 5
-  };
-  Object.entries(lockMap).forEach(([id, isLocked]) => {
-    const el = document.getElementById(id);
-    const badge = el.querySelector('.lock-badge');
-    if (isLocked) {
-      badge.classList.remove('hidden');
-      el.classList.add('opacity-70');
-    } else {
-      badge.classList.add('hidden');
-      el.classList.remove('opacity-70');
-    }
-  });
-
-  // 離線巡邏收益 (第4天解鎖，最高累積16小時)
-  const patrolBtn = document.getElementById('btn-claim-patrol');
-  const patrolStatus = document.getElementById('ui-patrol-status');
-  if (day < 4) {
-    patrolBtn.disabled = true;
-    patrolBtn.textContent = '🔒 D4解鎖';
-    patrolStatus.textContent = '第 4 天解鎖離線金幣、裝備與圖紙累積';
-  } else {
-    patrolBtn.disabled = false;
-    const elapsedMins = Math.min(16 * 60, Math.max(1, Math.floor((Date.now() - saveData.lastPatrolClaimTime) / 60000)));
-    const rewardGold = elapsedMins * 20 + 200;
-    const rewardBp = Math.max(1, Math.floor(elapsedMins / 30) + 1);
-    patrolStatus.textContent = `已累積：🪙${rewardGold} + 📜${rewardBp} + 隨機裝備`;
-    patrolBtn.textContent = '領取收益';
-  }
-
-  // 今日已解鎖武器欄
-  const wBar = document.getElementById('ui-unlocked-weapons-bar');
-  wBar.innerHTML = '';
-  Object.values(WEAPON_DB).forEach(w => {
-    const unlocked = day >= w.unlockDay;
-    const div = document.createElement('div');
-    div.className = `shrink-0 px-2 py-1 rounded-xl border-2 border-black flex items-center gap-1 text-[11px] font-black ${
-      unlocked ? 'bg-slate-700 text-white' : 'bg-slate-900/70 text-slate-500'
-    }`;
-    div.innerHTML = unlocked
-      ? `<span>${w.icon}</span><span>${w.name}</span>`
-      : `<span>🔒</span><span>D${w.unlockDay}</span>`;
-    wBar.appendChild(div);
-  });
-
-  const todayStr = new Date().toDateString();
-  const claimedToday = saveData.lastFreeClaimDate === todayStr;
-  document.getElementById('lbl-free-gems').textContent = claimedToday ? '今日已領' : '點擊領取';
-  document.getElementById('lbl-free-gold').textContent = claimedToday ? '今日已領' : '點擊領取';
-
-  const soundBtn = document.getElementById('btn-settings-sound');
-  if (soundBtn) soundBtn.textContent = sfx.muted ? '🔇 音效：關閉' : '🔊 音效：開啟';
-
-  updateGamepadBadge();
-  renderTalentTab();
-  renderEquipTab();
-  updateAutoSaveIndicator();
-}
-
-function switchTab(tabName) {
-  const day = getCurrentDay();
-  if (tabName === 'talent' && day < 2) {
-    showToast('🔒 「基因天賦樹」將於第 2 天解鎖！');
-    return;
-  }
-  if (tabName === 'equip' && day < 3) {
-    showToast('🔒 「裝備與合成系統」將於第 3 天解鎖！');
-    return;
-  }
-  if (tabName === 'challenge' && day < 5) {
-    showToast('🔒 「每日挑戰」將於第 5 天解鎖！');
-    return;
-  }
-
-  currentTab = tabName;
-  ['shop', 'equip', 'battle', 'talent', 'challenge'].forEach(t => {
-    const sec = document.getElementById(`tab-${t}`);
-    if (t === tabName) sec.classList.remove('hidden');
-    else sec.classList.add('hidden');
-  });
-
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    if (btn.dataset.tab === tabName) {
-      btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500 text-slate-950 border-2 border-black relative';
-    } else {
-      btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800 text-slate-300 border-2 border-transparent relative';
-    }
-  });
-  refreshLobbyUI();
-}
-
-function renderTalentTab() {
-  const container = document.getElementById('talent-list');
-  const configs = [
-    { key: 'atk', name: '力量基因', icon: '⚔️', desc: '基礎攻擊力 +20', baseCost: 200 },
-    { key: 'hp', name: '體質基因', icon: '❤️', desc: '最大生命值 +160', baseCost: 200 },
-    { key: 'armor', name: '硬化皮膚', icon: '🛡️', desc: '全局減傷 +3%', baseCost: 250 },
-    { key: 'speed', name: '敏捷神經', icon: '👟', desc: '移動速度 +4%', baseCost: 250 },
-    { key: 'exp', name: '戰術悟性', icon: '📘', desc: '戰鬥經驗獲取 +8%', baseCost: 300 }
-  ];
-
-  container.innerHTML = '';
-  configs.forEach(cfg => {
-    const lv = saveData.talents[cfg.key] || 0;
-    const cost = cfg.baseCost + lv * 150;
-    const row = document.createElement('div');
-    row.className = 'cartoon-card bg-slate-800 p-2.5 flex items-center justify-between';
-    row.innerHTML = `
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 border-2 border-black flex items-center justify-center text-xl">${cfg.icon}</div>
-        <div>
-          <div class="text-xs font-black text-white">${cfg.name} <span class="text-amber-300">Lv.${lv}</span></div>
-          <div class="text-[11px] text-slate-300">${cfg.desc}</div>
-        </div>
-      </div>
-      <button class="cartoon-btn bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5">
-        🪙 ${cost}
-      </button>
-    `;
-    row.querySelector('button').onclick = () => {
-      if (saveData.gold < cost) {
-        showToast('金幣不足！去戰鬥或領取每日補給吧');
-        return;
-      }
-      saveData.gold -= cost;
-      saveData.talents[cfg.key] = lv + 1;
-      sfx.play('levelup');
-      autoSaveNow();
-      refreshLobbyUI();
-      showToast(`✨ ${cfg.name} 升至 Lv.${lv + 1}！`);
-    };
-    container.appendChild(row);
-  });
-}
-
-function renderEquipTab() {
-  const stats = calculatePlayerStats();
-  document.getElementById('stat-total-atk').textContent = stats.atk;
-  document.getElementById('stat-total-hp').textContent = stats.hp;
-  document.getElementById('ui-blueprints').textContent = saveData.blueprints || 0;
-
-  const leftBox = document.getElementById('equip-slots-left');
-  const rightBox = document.getElementById('equip-slots-right');
-  leftBox.innerHTML = '';
-  rightBox.innerHTML = '';
-
-  EQUIP_SLOTS.forEach((slot, idx) => {
-    const uid = saveData.equipped[slot.key];
-    const item = uid ? saveData.inventory.find(i => i.uid === uid) : null;
-    const box = document.createElement('div');
-    if (item) {
-      const rStyle = RARITY_STYLE[item.rarity];
-      box.className = `p-2 rounded-xl border-2 ${rStyle.border} ${rStyle.bg} flex flex-col items-center text-center cursor-pointer`;
-      box.innerHTML = `
-        <span class="text-xl">${item.icon}</span>
-        <span class="text-[10px] font-black text-white truncate w-full">${item.name}</span>
-        <span class="text-[9px] text-amber-300 font-bold">Lv.${item.level} (點此強化)</span>
-      `;
-      box.onclick = () => {
-        const upGold = item.level * 220;
-        const upBp = 1;
-        if (saveData.gold >= upGold && saveData.blueprints >= upBp) {
-          saveData.gold -= upGold;
-          saveData.blueprints -= upBp;
-          item.level += 1;
-          sfx.play('levelup');
-          autoSaveNow();
-          refreshLobbyUI();
-          showToast(`⬆️ ${item.name} 強化至 Lv.${item.level}！`);
-        } else {
-          showToast(`強化需 🪙${upGold} + 📜${upBp} 張圖紙`);
-        }
-      };
-    } else {
-      box.className = 'p-2 rounded-xl border-2 border-dashed border-slate-600 bg-slate-800/50 flex flex-col items-center text-center opacity-60';
-      box.innerHTML = `
-        <span class="text-lg">${slot.icon}</span>
-        <span class="text-[10px] font-bold text-slate-400">${slot.name}</span>
-      `;
-    }
-    if (idx < 3) leftBox.appendChild(box);
-    else rightBox.appendChild(box);
-  });
-
-  const invList = document.getElementById('equip-inventory-list');
-  invList.innerHTML = '';
-  saveData.inventory.forEach(item => {
-    const isEquipped = saveData.equipped[item.slot] === item.uid;
-    const rStyle = RARITY_STYLE[item.rarity];
-    const card = document.createElement('div');
-    card.className = `p-2 rounded-xl border-2 ${rStyle.border} ${rStyle.bg} flex flex-col items-center text-center relative cursor-pointer`;
-    card.innerHTML = `
-      ${isEquipped ? '<span class="absolute top-1 right-1 bg-amber-400 text-slate-950 text-[8px] font-black px-1 rounded">穿戴中</span>' : ''}
-      <span class="text-2xl mt-1">${item.icon}</span>
-      <span class="text-[10px] font-black text-white truncate w-full mt-0.5">${item.name}</span>
-      <span class="text-[9px] text-slate-200">${rStyle.label} Lv.${item.level}</span>
-    `;
-    card.onclick = () => {
-      saveData.equipped[item.slot] = item.uid;
-      sfx.play('gem');
-      autoSaveNow();
-      refreshLobbyUI();
-      showToast(`已裝備【${item.name}】`);
-    };
-    invList.appendChild(card);
-  });
-}
-
-function autoFuseInventory() {
-  let fusedCount = 0;
-  let merged = true;
-
-  while (merged) {
-    merged = false;
-    for (let rIdx = 0; rIdx < RARITY_ORDER.length - 1; rIdx++) {
-      const rarity = RARITY_ORDER[rIdx];
-      const nextRarity = RARITY_ORDER[rIdx + 1];
-
-      const groups = {};
-      saveData.inventory.forEach(item => {
-        if (item.rarity === rarity) {
-          const gKey = `${item.code}_${item.rarity}`;
-          if (!groups[gKey]) groups[gKey] = [];
-          groups[gKey].push(item);
-        }
-      });
-
-      for (const gKey in groups) {
-        if (groups[gKey].length >= 3) {
-          groups[gKey].sort((a, b) => {
-            const aEq = saveData.equipped[a.slot] === a.uid ? -1 : 1;
-            const bEq = saveData.equipped[b.slot] === b.uid ? -1 : 1;
-            return aEq - bEq;
-          });
-          const keep = groups[gKey][0];
-          const mat1 = groups[gKey][1];
-          const mat2 = groups[gKey][2];
-
-          keep.rarity = nextRarity;
-          keep.level = Math.max(keep.level, mat1.level, mat2.level);
-
-          if (saveData.equipped[mat1.slot] === mat1.uid) saveData.equipped[mat1.slot] = keep.uid;
-          if (saveData.equipped[mat2.slot] === mat2.uid) saveData.equipped[mat2.slot] = keep.uid;
-
-          saveData.inventory = saveData.inventory.filter(i => i.uid !== mat1.uid && i.uid !== mat2.uid);
-          fusedCount++;
-          merged = true;
-          break;
-        }
-      }
-      if (merged) break;
-    }
-  }
-
-  if (fusedCount > 0) {
-    sfx.play('chest');
-    autoSaveNow();
-    refreshLobbyUI();
-    showToast(`✨ 成功三合一合成了 ${fusedCount} 件高階裝備！`);
-  } else {
-    showToast('目前沒有 3 件相同的可合成裝備');
-  }
-}
-
-const GACHA_POOL = [
-  { code: 'w_kunai', slot: 'weapon', name: '精鋼苦無', icon: '🗡️', baseVal: 26 },
-  { code: 'w_katana', slot: 'weapon', name: '浪人太刀', icon: '⚔️', baseVal: 30 },
-  { code: 'w_lc', slot: 'weapon', name: 'S級・追光者', icon: '🌟', baseVal: 48 },
-  { code: 'n_dogtag', slot: 'necklace', name: '軍用狗牌', icon: '📿', baseVal: 20 },
-  { code: 'g_tactical', slot: 'gloves', name: '戰術手套', icon: '🧤', baseVal: 24 },
-  { code: 'a_vest', slot: 'armor', name: '特勤防彈衣', icon: '🦺', baseVal: 180 },
-  { code: 'b_energy', slot: 'belt', name: '能量腰帶', icon: '🎗️', baseVal: 210 },
-  { code: 's_boots', slot: 'boots', name: '疾風戰靴', icon: '👢', baseVal: 190 }
-];
-
-function createRandomEquipment(rarity = 'white') {
-  const tpl = GACHA_POOL[Math.floor(Math.random() * GACHA_POOL.length)];
-  return {
-    uid: 'eq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    code: tpl.code,
-    slot: tpl.slot,
-    name: tpl.name,
-    icon: tpl.icon,
-    rarity,
-    level: 1,
-    baseVal: tpl.baseVal
-  };
-}
-
-window.openSupplyCrate = function(count) {
-  const cost = count === 1 ? 80 : 720;
-  if (saveData.gems < cost) {
-    showToast('💎 鑽石不足！可領取每日免費補給');
-    return;
-  }
-  saveData.gems -= cost;
-  saveData.blueprints += count;
-  sfx.play('chest');
-
-  const grid = document.getElementById('gacha-results-grid');
-  grid.innerHTML = '';
-
-  for (let i = 0; i < count; i++) {
-    const roll = Math.random();
-    let targetRarity = 'white';
-    if (roll > 0.88 || (count === 10 && i === 9)) targetRarity = 'purple';
-    else if (roll > 0.65) targetRarity = 'blue';
-    else if (roll > 0.30) targetRarity = 'green';
-
-    const newItem = createRandomEquipment(targetRarity);
-    saveData.inventory.push(newItem);
-
-    const rStyle = RARITY_STYLE[newItem.rarity];
-    const el = document.createElement('div');
-    el.className = `p-2.5 rounded-xl border-2 ${rStyle.border} ${rStyle.bg} flex items-center gap-2 text-left`;
-    el.innerHTML = `
-      <span class="text-2xl">${newItem.icon}</span>
-      <div>
-        <div class="text-xs font-black text-white">${newItem.name}</div>
-        <div class="text-[10px] font-bold text-amber-300">${rStyle.label}</div>
-      </div>
-    `;
-    grid.appendChild(el);
-  }
-
-  autoSaveNow();
-  refreshLobbyUI();
-  document.getElementById('modal-gacha').classList.remove('hidden');
-};
-
-window.buySimulatedPack = function(packId, gems, gold, bps) {
-  saveData.gems += gems;
-  saveData.gold += gold;
-  saveData.blueprints += bps;
-  sfx.play('chest');
-  autoSaveNow();
-  refreshLobbyUI();
-  showToast(`🎉 模擬購買成功！獲得 💎${gems} + 🪙${gold} + 📜${bps}`);
-};
-
-/**
- * ============================================================================
- * 7. 核心五分鐘戰鬥引擎 (7種武器 + 7種EVO超武 + 3章節 + 老虎機頭目寶箱)
- * ============================================================================
- */
-const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
-
-let battleState = null;
-let animFrameId = null;
-let lastFrameTime = 0;
-
-const joystick = {
-  active: false,
-  touchId: null,
-  originX: 0,
-  originY: 0,
-  currX: 0,
-  currY: 0,
-  dx: 0,
-  dy: 0,
-  maxRadius: 52
-};
-
-const keysDown = {};
-window.addEventListener('keydown', e => {
-  const key = e.key.toLowerCase();
-  keysDown[key] = true;
-
-  // 鍵盤快捷鍵支援 (選單、暫停、確認、切分頁)
-  const inBattle = !document.getElementById('battle-view').classList.contains('hidden');
-
-  if (inBattle && battleState) {
-    const levelupModal = document.getElementById('modal-levelup');
-    if (!levelupModal.classList.contains('hidden')) {
-      if (key === 'a' || key === 'arrowleft' || key === 'w' || key === 'arrowup') {
-        levelupSelectedIndex = (levelupSelectedIndex - 1 + levelupCurrentChoices.length) % levelupCurrentChoices.length;
-        highlightLevelUpCard();
-        sfx.play('gem');
-      } else if (key === 'd' || key === 'arrowright' || key === 's' || key === 'arrowdown') {
-        levelupSelectedIndex = (levelupSelectedIndex + 1) % levelupCurrentChoices.length;
-        highlightLevelUpCard();
-        sfx.play('gem');
-      } else if (key === '1' && levelupCurrentChoices[0]) {
-        selectLevelUpChoice(levelupCurrentChoices[0]);
-      } else if (key === '2' && levelupCurrentChoices[1]) {
-        selectLevelUpChoice(levelupCurrentChoices[1]);
-      } else if (key === '3' && levelupCurrentChoices[2]) {
-        selectLevelUpChoice(levelupCurrentChoices[2]);
-      } else if (key === ' ' || key === 'enter') {
-        e.preventDefault();
-        if (levelupCurrentChoices[levelupSelectedIndex]) {
-          selectLevelUpChoice(levelupCurrentChoices[levelupSelectedIndex]);
-        }
-      } else if (key === 'r' && !battleState.rerollUsed) {
-        document.getElementById('btn-reroll-skills').click();
-      }
-      return;
-    }
-
-    const chestModal = document.getElementById('modal-chest');
-    if (!chestModal.classList.contains('hidden') && (key === ' ' || key === 'enter')) {
-      e.preventDefault();
-      const chestBtn = document.getElementById('btn-chest-action');
-      if (!chestBtn.disabled) chestBtn.click();
-      return;
-    }
-
-    const gameoverModal = document.getElementById('modal-gameover');
-    if (!gameoverModal.classList.contains('hidden') && (key === ' ' || key === 'enter' || key === 'escape')) {
-      e.preventDefault();
-      document.getElementById('btn-back-lobby').click();
-      return;
-    }
-
-    if (key === 'escape' || key === 'p') {
-      const pauseModal = document.getElementById('modal-pause');
-      if (!pauseModal.classList.contains('hidden')) {
-        document.getElementById('btn-resume-battle').click();
-      } else {
-        document.getElementById('btn-pause-game').click();
-      }
-      return;
-    }
-  } else {
-    // 大廳鍵盤快捷鍵
-    if (!document.getElementById('modal-settings').classList.contains('hidden')) {
-      if (key === 'escape') closeSettingsModal();
-      return;
-    }
-    if (!document.getElementById('modal-gacha').classList.contains('hidden')) {
-      if (key === 'escape' || key === 'enter' || key === ' ') closeGachaModal();
-      return;
-    }
-    const tabOrder = ['shop', 'equip', 'battle', 'talent', 'challenge'];
-    if (key === 'q') {
-      const idx = tabOrder.indexOf(currentTab);
-      switchTab(tabOrder[(idx - 1 + tabOrder.length) % tabOrder.length]);
-    } else if (key === 'e') {
-      const idx = tabOrder.indexOf(currentTab);
-      switchTab(tabOrder[(idx + 1) % tabOrder.length]);
-    } else if (key === 'enter' && currentTab === 'battle') {
-      sfx.init();
-      startBattle(false);
-    }
-  }
-});
-
-window.addEventListener('keyup', e => { keysDown[e.key.toLowerCase()] = false; });
-
-function resizeCanvas() {
-  const container = document.getElementById('battle-view');
-  if (!container) return;
-  const rect = container.getBoundingClientRect();
-  if (rect.width > 0 && rect.height > 0) {
-    canvas.width = rect.width;
-    canvas.height = rect.height;
-  }
-}
-window.addEventListener('resize', resizeCanvas);
-
-canvas.addEventListener('touchstart', e => {
-  e.preventDefault();
-  sfx.init();
-  if (joystick.active) return;
-  const t = e.changedTouches[0];
-  const rect = canvas.getBoundingClientRect();
-  joystick.active = true;
-  joystick.touchId = t.identifier;
-  joystick.originX = t.clientX - rect.left;
-  joystick.originY = t.clientY - rect.top;
-  joystick.currX = joystick.originX;
-  joystick.currY = joystick.originY;
-  joystick.dx = 0;
-  joystick.dy = 0;
-}, { passive: false });
-
-canvas.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (!joystick.active) return;
-  const rect = canvas.getBoundingClientRect();
-  for (let i = 0; i < e.changedTouches.length; i++) {
-    const t = e.changedTouches[i];
-    if (t.identifier === joystick.touchId) {
-      joystick.currX = t.clientX - rect.left;
-      joystick.currY = t.clientY - rect.top;
-      updateJoystickVector();
-    }
-  }
-}, { passive: false });
-
-function endTouch(e) {
-  for (let i = 0; i < e.changedTouches.length; i++) {
-    if (e.changedTouches[i].identifier === joystick.touchId) {
-      joystick.active = false;
-      joystick.touchId = null;
-      joystick.dx = 0;
-      joystick.dy = 0;
-    }
-  }
-}
-canvas.addEventListener('touchend', endTouch);
-canvas.addEventListener('touchcancel', endTouch);
-
-canvas.addEventListener('mousedown', e => {
-  sfx.init();
-  const rect = canvas.getBoundingClientRect();
-  joystick.active = true;
-  joystick.originX = e.clientX - rect.left;
-  joystick.originY = e.clientY - rect.top;
-  joystick.currX = joystick.originX;
-  joystick.currY = joystick.originY;
-  joystick.dx = 0;
-  joystick.dy = 0;
-});
-window.addEventListener('mousemove', e => {
-  if (!joystick.active || joystick.touchId !== null) return;
-  const rect = canvas.getBoundingClientRect();
-  joystick.currX = e.clientX - rect.left;
-  joystick.currY = e.clientY - rect.top;
-  updateJoystickVector();
-});
-window.addEventListener('mouseup', () => {
-  if (joystick.touchId === null) {
-    joystick.active = false;
-    joystick.dx = 0;
-    joystick.dy = 0;
-  }
-});
-
-function updateJoystickVector() {
-  const vx = joystick.currX - joystick.originX;
-  const vy = joystick.currY - joystick.originY;
-  const dist = Math.hypot(vx, vy);
-  if (dist < 4) {
-    joystick.dx = 0;
-    joystick.dy = 0;
-    return;
-  }
-  const clamped = Math.min(dist, joystick.maxRadius);
-  joystick.currX = joystick.originX + (vx / dist) * clamped;
-  joystick.currY = joystick.originY + (vy / dist) * clamped;
-  joystick.dx = vx / dist;
-  joystick.dy = vy / dist;
-}
-
-function startBattle(isChallengeMode = false) {
-  if (!isChallengeMode) {
-    if (saveData.energy < 5) {
-      showToast('⚡ 體力不足 5 點！');
-      return;
-    }
-    saveData.energy -= 5;
-    autoSaveNow();
-  }
-
-  document.getElementById('lobby-view').classList.add('hidden');
-  document.getElementById('battle-view').classList.remove('hidden');
-  resizeCanvas();
-
-  const stats = calculatePlayerStats();
-  const chapter = isChallengeMode
-    ? { id: 99, name: '每日極限試煉', bgColor: '#23131b', gridColor: 'rgba(244, 63, 94, 0.14)', hpMult: 1.55 }
-    : (CHAPTERS.find(c => c.id === saveData.selectedChapter) || CHAPTERS[0]);
-
-  document.getElementById('hud-chapter-label').textContent = isChallengeMode ? '🔥 每日試煉' : `第${chapter.id}章`;
-
-  battleState = {
-    isChallenge: isChallengeMode,
-    chapter,
-    paused: false,
-    ended: false,
-    elapsed: 0,
-    kills: 0,
-    coinsEarned: 0,
-    rerollUsed: false,
-    screenShake: 0,
-
-    player: {
-      x: 0,
-      y: 0,
-      radius: 16,
-      hp: stats.hp,
-      maxHp: stats.hp,
-      baseAtk: stats.atk,
-      baseSpeed: 158 * stats.speedMult,
-      armorBonus: stats.armorBonus,
-      expTalentMult: stats.expTalentMult,
-      facingX: 1,
-      facingY: 0,
-      invulnTimer: 0,
-      level: 1,
-      exp: 0,
-      nextExp: 18
-    },
-
-    weapons: { kunai: 1 },
-    passives: {},
-
-    cooldowns: {
-      kunai: 0,
-      katana: 0,
-      shotgun: 0,
-      soccer: 0,
-      lightning: 0,
-      rocket: 0,
-      guardian: 0
-    },
-    guardianAngle: 0,
-    guardianActiveTimer: 0,
-
-    enemies: [],
-    projectiles: [],
-    slashes: [],
-    lightnings: [],
-    gems: [],
-    crates: [],
-    floatTexts: [],
-    bossWarnings: [],
-
-    spawnTimer: 0,
-    crateSpawnTimer: 0,
-    elite1Spawned: false,
-    elite2Spawned: false,
-    finalBossSpawned: false,
-    activeBoss: null
-  };
-
-  for (let i = 0; i < 6; i++) {
-    spawnCrateAroundPlayer(220 + Math.random() * 250);
-  }
-
-  updateBattleHUD();
-  lastFrameTime = performance.now();
-  if (animFrameId) cancelAnimationFrame(animFrameId);
-  animFrameId = requestAnimationFrame(gameLoop);
-}
-
-function spawnCrateAroundPlayer(dist = 350) {
-  const angle = Math.random() * Math.PI * 2;
-  battleState.crates.push({
-    x: battleState.player.x + Math.cos(angle) * dist,
-    y: battleState.player.y + Math.sin(angle) * dist,
-    hp: 20,
-    radius: 15
-  });
-}
-
-function getBattleModifiers() {
-  const p = battleState.passives;
-  return {
-    dmgMult: 1 + (p.bullet || 0) * 0.12,
-    cdMult: Math.max(0.45, 1 - (p.cube || 0) * 0.08),
-    areaMult: 1 + (p.hefuel || 0) * 0.12,
-    durMult: 1 + (p.exo || 0) * 0.12,
-    speedMult: 1 + (p.shoes || 0) * 0.10,
-    expMult: battleState.player.expTalentMult * (1 + (p.scroll || 0) * 0.12),
-    magnetMult: 1 + (p.magnet || 0) * 0.35,
-    armorMult: Math.max(0.35, 1 - battleState.player.armorBonus - (p.vest || 0) * 0.10)
-  };
-}
-
-function updateWaveAndSpawns(dt) {
-  const t = battleState.elapsed;
-  const mult = battleState.chapter.hpMult;
-
-  const waveBadge = document.getElementById('hud-wave-badge');
-  if (t < 60) waveBadge.textContent = '00:00 街道喪屍潮';
-  else if (t < 90) waveBadge.textContent = '01:00 變異獵犬突襲';
-  else if (t < 150) waveBadge.textContent = '01:30 菁英頭目 & 毒液花';
-  else if (t < 210) waveBadge.textContent = '02:30 重裝防暴兵團';
-  else if (t < 300) waveBadge.textContent = '03:30 雙重菁英狂潮';
-  else waveBadge.textContent = '05:00 最終領主決戰！';
-
-  // 01:30 第一隻菁英頭目
-  if (t >= 90 && !battleState.elite1Spawned) {
-    battleState.elite1Spawned = true;
-    spawnBoss('elite1', '巨錘屠夫', 3400 * mult, 34, '#f97316');
-  }
-
-  // 03:30 第二隻菁英頭目
-  if (t >= 210 && !battleState.elite2Spawned) {
-    battleState.elite2Spawned = true;
-    spawnBoss('elite2', '生化暴君', 8200 * mult, 38, '#a855f7');
-  }
-
-  // 05:00 最終大 Boss
-  if (t >= 300 && !battleState.finalBossSpawned) {
-    battleState.finalBossSpawned = true;
-    battleState.enemies = battleState.enemies.filter(e => e.isBoss);
-    spawnBoss('final', '末日毀滅者・領主', 24000 * mult, 48, '#ef4444');
-  }
-
-  const spawnInterval = battleState.finalBossSpawned
-    ? 2.2
-    : Math.max(0.16, 0.72 - (t / 300) * 0.52);
-
-  battleState.spawnTimer -= dt;
-  if (battleState.spawnTimer <= 0 && battleState.enemies.length < 130) {
-    battleState.spawnTimer = spawnInterval;
-    const count = t > 180 ? 3 : (t > 75 ? 2 : 1);
-    for (let i = 0; i < count; i++) {
-      spawnRegularEnemy(t, mult);
-    }
-  }
-
-  battleState.crateSpawnTimer -= dt;
-  if (battleState.crateSpawnTimer <= 0 && battleState.crates.length < 10) {
-    battleState.crateSpawnTimer = 5.5;
-    spawnCrateAroundPlayer(340 + Math.random() * 140);
-  }
-}
-
-function spawnRegularEnemy(t, mult) {
-  const angle = Math.random() * Math.PI * 2;
-  const dist = Math.max(canvas.width, canvas.height) * 0.62;
-  const x = battleState.player.x + Math.cos(angle) * dist;
-  const y = battleState.player.y + Math.sin(angle) * dist;
-
-  let type = 'zombie';
-  const r = Math.random();
-  if (t > 150 && r < 0.25) type = 'riot';
-  else if (t > 95 && r < 0.45) type = 'spitter';
-  else if (t > 45 && r < 0.70) type = 'dog';
-
-  const scale = (1 + (t / 300) * 2.4) * mult;
-  const speedBonus = battleState.isChallenge ? 1.25 : 1.0;
-
-  const configs = {
-    zombie:  { hp: 42 * scale,  speed: 52 * speedBonus, radius: 14, color: '#4ade80', icon: '🧟', exp: 1 },
-    dog:     { hp: 32 * scale,  speed: 98 * speedBonus, radius: 12, color: '#facc15', icon: '🐕', exp: 1 },
-    spitter: { hp: 58 * scale,  speed: 44 * speedBonus, radius: 15, color: '#c084fc', icon: '🌺', exp: 2, ranged: true },
-    riot:    { hp: 145 * scale, speed: 38 * speedBonus, radius: 18, color: '#60a5fa', icon: '🛡️', exp: 3 }
-  };
-
-  const c = configs[type];
-  battleState.enemies.push({
-    x, y,
-    type,
-    hp: c.hp,
-    maxHp: c.hp,
-    speed: c.speed,
-    radius: c.radius,
-    color: c.color,
-    icon: c.icon,
-    exp: c.exp,
-    ranged: !!c.ranged,
-    shootTimer: 2.5 + Math.random() * 2,
-    hitFlash: 0,
-    isBoss: false
-  });
-}
-
-function spawnBoss(bossKey, name, hp, radius, color) {
-  const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.8;
-  const boss = {
-    x: battleState.player.x + Math.cos(angle) * 260,
-    y: battleState.player.y + Math.sin(angle) * 260,
-    type: bossKey,
-    name,
-    hp,
-    maxHp: hp,
-    speed: bossKey === 'final' ? 68 : 62,
-    radius,
-    color,
-    icon: bossKey === 'final' ? '👹' : '🦍',
-    exp: 25,
-    hitFlash: 0,
-    isBoss: true,
-    skillTimer: 3.0,
-    charging: false,
-    chargeVx: 0,
-    chargeVy: 0,
-    chargeTime: 0
-  };
-  battleState.enemies.push(boss);
-  battleState.activeBoss = boss;
-
-  const warn = document.getElementById('hud-boss-warning');
-  document.getElementById('hud-boss-warning-sub').textContent = `${name} 已進入戰場！`;
-  warn.classList.remove('hidden');
-  sfx.play('boom');
-  setTimeout(() => warn.classList.add('hidden'), 2400);
-}
-
-function updateWeapons(dt) {
-  const mods = getBattleModifiers();
-  const p = battleState.player;
-  const atk = p.baseAtk * mods.dmgMult;
-
-  // 1. 苦無 / 幽靈手裡劍
-  if (battleState.weapons.kunai) {
-    const lv = battleState.weapons.kunai;
-    const isEvo = lv >= 6;
-    battleState.cooldowns.kunai -= dt;
-    const interval = isEvo ? 0.14 : Math.max(0.28, (0.85 - lv * 0.09) * mods.cdMult);
-
-    if (battleState.cooldowns.kunai <= 0) {
-      const target = findNearestEnemy(p.x, p.y, 460);
-      if (target) {
-        battleState.cooldowns.kunai = interval;
-        const count = isEvo ? 2 : (lv >= 4 ? 2 : 1);
-        const baseAngle = Math.atan2(target.y - p.y, target.x - p.x);
-        for (let i = 0; i < count; i++) {
-          const spread = count > 1 ? (i - 0.5) * 0.12 : 0;
-          const ang = baseAngle + spread;
-          battleState.projectiles.push({
-            kind: 'kunai', isEvo,
-            x: p.x, y: p.y,
-            vx: Math.cos(ang) * (isEvo ? 560 : 420),
-            vy: Math.sin(ang) * (isEvo ? 560 : 420),
-            radius: (isEvo ? 10 : 7) * mods.areaMult,
-            dmg: atk * (isEvo ? 1.35 : 0.78 + lv * 0.18),
-            pierce: isEvo ? 3 : 1,
-            life: 1.4, angle: ang
-          });
-        }
-        sfx.play('shoot');
-      }
-    }
-  }
-
-  // 2. 太刀 / 妖刀・血櫻
-  if (battleState.weapons.katana) {
-    const lv = battleState.weapons.katana;
-    const isEvo = lv >= 6;
-    battleState.cooldowns.katana -= dt;
-    if (battleState.cooldowns.katana <= 0) {
-      battleState.cooldowns.katana = Math.max(0.45, (1.35 - lv * 0.11) * mods.cdMult);
-      const baseAng = Math.atan2(p.facingY, p.facingX);
-      const dirs = (isEvo || lv >= 3) ? [baseAng, baseAng + Math.PI] : [baseAng];
-      const slashR = (isEvo ? 95 : 68 + lv * 5) * mods.areaMult;
-      const slashDmg = atk * (isEvo ? 1.85 : 1.05 + lv * 0.25);
-
-      dirs.forEach(ang => {
-        const sx = p.x + Math.cos(ang) * (slashR * 0.55);
-        const sy = p.y + Math.sin(ang) * (slashR * 0.55);
-        battleState.slashes.push({ x: sx, y: sy, angle: ang, radius: slashR, isEvo, life: 0.2 });
-
-        let hitAny = false;
-        battleState.enemies.forEach(e => {
-          if (Math.hypot(e.x - sx, e.y - sy) <= slashR + e.radius) {
-            damageEnemy(e, slashDmg, isEvo ? '#fb7185' : '#38bdf8');
-            hitAny = true;
-            if (!e.isBoss) {
-              e.x += Math.cos(ang) * 18;
-              e.y += Math.sin(ang) * 18;
-            }
-          }
-        });
-        if (hitAny && isEvo) {
-          p.hp = Math.min(p.maxHp, p.hp + 4);
-        }
-        checkCrateHit(sx, sy, slashR, slashDmg);
-      });
-      sfx.play('slash');
-    }
-  }
-
-  // 3. 霰彈槍 / 加特林
-  if (battleState.weapons.shotgun) {
-    const lv = battleState.weapons.shotgun;
-    const isEvo = lv >= 6;
-    battleState.cooldowns.shotgun -= dt;
-    const interval = isEvo ? 0.11 : Math.max(0.55, (1.45 - lv * 0.12) * mods.cdMult);
-
-    if (battleState.cooldowns.shotgun <= 0) {
-      battleState.cooldowns.shotgun = interval;
-      const baseAng = Math.atan2(p.facingY, p.facingX);
-      const pellets = isEvo ? 3 : (3 + Math.floor(lv / 2));
-      const arc = isEvo ? 0.22 : 0.45;
-
-      for (let i = 0; i < pellets; i++) {
-        const ang = baseAng + (i - (pellets - 1) / 2) * (arc / Math.max(1, pellets - 1));
-        battleState.projectiles.push({
-          kind: 'bullet', isEvo,
-          x: p.x, y: p.y,
-          vx: Math.cos(ang) * (isEvo ? 580 : 440),
-          vy: Math.sin(ang) * (isEvo ? 580 : 440),
-          radius: (isEvo ? 7 : 6) * mods.areaMult,
-          dmg: atk * (isEvo ? 0.95 : 0.65 + lv * 0.14),
-          pierce: isEvo ? 2 : 1,
-          life: isEvo ? 0.85 : 0.55,
-          angle: ang
-        });
-      }
-      sfx.play('shoot');
-    }
-  }
-
-  // 4. 足球 / 量子球
-  if (battleState.weapons.soccer) {
-    const lv = battleState.weapons.soccer;
-    const isEvo = lv >= 6;
-    battleState.cooldowns.soccer -= dt;
-    if (battleState.cooldowns.soccer <= 0) {
-      battleState.cooldowns.soccer = Math.max(0.9, 2.2 * mods.cdMult);
-      const count = isEvo ? 3 : Math.min(3, 1 + Math.floor(lv / 2));
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = isEvo ? 430 : 310 + lv * 18;
-        battleState.projectiles.push({
-          kind: 'soccer', isEvo,
-          x: p.x, y: p.y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          radius: (isEvo ? 15 : 11) * mods.areaMult,
-          dmg: atk * (isEvo ? 1.45 : 0.8 + lv * 0.2),
-          pierce: 99,
-          life: (isEvo ? 3.5 : 2.4) * mods.durMult,
-          angle: 0
-        });
-      }
-    }
-  }
-
-  // 5. 雷電發射器 / 狂雷電池
-  if (battleState.weapons.lightning) {
-    const lv = battleState.weapons.lightning;
-    const isEvo = lv >= 6;
-    battleState.cooldowns.lightning -= dt;
-    if (battleState.cooldowns.lightning <= 0 && battleState.enemies.length > 0) {
-      battleState.cooldowns.lightning = Math.max(0.65, (2.1 - lv * 0.14) * mods.cdMult);
-      const strikes = isEvo ? 6 : Math.min(5, 1 + lv);
-      for (let i = 0; i < strikes; i++) {
-        const target = battleState.enemies[Math.floor(Math.random() * battleState.enemies.length)];
-        if (!target) continue;
-        const strikeR = (isEvo ? 58 : 36) * mods.areaMult;
-        const strikeDmg = atk * (isEvo ? 1.75 : 0.95 + lv * 0.22);
-
-        battleState.lightnings.push({ x: target.x, y: target.y, radius: strikeR, isEvo, life: 0.25 });
-        battleState.enemies.forEach(e => {
-          if (Math.hypot(e.x - target.x, e.y - target.y) <= strikeR + e.radius) {
-            damageEnemy(e, strikeDmg, isEvo ? '#fde047' : '#38bdf8');
-          }
-        });
-        checkCrateHit(target.x, target.y, strikeR, strikeDmg);
-      }
-      sfx.play('lightning');
-    }
-  }
-
-  // 6. 火箭發射器 / 鯊嘴炮
-  if (battleState.weapons.rocket) {
-    const lv = battleState.weapons.rocket;
-    const isEvo = lv >= 6;
-    battleState.cooldowns.rocket -= dt;
-    if (battleState.cooldowns.rocket <= 0) {
-      const target = findNearestEnemy(p.x, p.y, 500);
-      if (target) {
-        battleState.cooldowns.rocket = Math.max(1.1, (2.6 - lv * 0.15) * mods.cdMult);
-        const count = isEvo ? 2 : (lv >= 4 ? 2 : 1);
-        const baseAng = Math.atan2(target.y - p.y, target.x - p.x);
-        for (let i = 0; i < count; i++) {
-          const ang = baseAng + (count > 1 ? (i - 0.5) * 0.25 : 0);
-          battleState.projectiles.push({
-            kind: 'rocket', isEvo,
-            x: p.x, y: p.y,
-            vx: Math.cos(ang) * (isEvo ? 360 : 280),
-            vy: Math.sin(ang) * (isEvo ? 360 : 280),
-            radius: (isEvo ? 18 : 12) * mods.areaMult,
-            boomRadius: (isEvo ? 115 : 72 + lv * 6) * mods.areaMult,
-            dmg: atk * (isEvo ? 2.4 : 1.35 + lv * 0.28),
-            pierce: 1,
-            life: 2.0, angle: ang
-          });
-        }
-      }
-    }
-  }
-
-  // 7. 守衛者 / 捍衛者
-  if (battleState.weapons.guardian) {
-    const lv = battleState.weapons.guardian;
-    const isEvo = lv >= 6;
-    const rotSpeed = isEvo ? 5.2 : 2.8 + lv * 0.3;
-    battleState.guardianAngle += rotSpeed * dt;
-
-    if (isEvo) {
-      battleState.guardianActiveTimer = 99;
-    } else {
-      if (battleState.guardianActiveTimer > 0) {
-        battleState.guardianActiveTimer -= dt;
-      } else {
-        battleState.cooldowns.guardian -= dt;
-        if (battleState.cooldowns.guardian <= 0) {
-          battleState.guardianActiveTimer = (2.4 + lv * 0.3) * mods.durMult;
-          battleState.cooldowns.guardian = Math.max(1.2, 3.8 * mods.cdMult);
-        }
-      }
-    }
-
-    if (battleState.guardianActiveTimer > 0) {
-      const count = isEvo ? 6 : Math.min(5, 1 + lv);
-      const orbitR = 76 * mods.areaMult;
-      const bladeR = (isEvo ? 16 : 12) * mods.areaMult;
-      const dmgPerHit = atk * (isEvo ? 0.58 : 0.34 + lv * 0.08);
-
-      for (let i = 0; i < count; i++) {
-        const ang = battleState.guardianAngle + (Math.PI * 2 / count) * i;
-        const bx = p.x + Math.cos(ang) * orbitR;
-        const by = p.y + Math.sin(ang) * orbitR;
-
-        battleState.enemies.forEach(e => {
-          if (Math.hypot(e.x - bx, e.y - by) < e.radius + bladeR) {
-            if (!e._guardCd || e._guardCd <= 0) {
-              damageEnemy(e, dmgPerHit, isEvo ? '#f97316' : '#38bdf8');
-              e._guardCd = 0.22;
-              if (!e.isBoss) {
-                const pushAng = Math.atan2(e.y - p.y, e.x - p.x);
-                e.x += Math.cos(pushAng) * 14;
-                e.y += Math.sin(pushAng) * 14;
-              }
-            }
-          }
-        });
-        checkCrateHit(bx, by, bladeR, dmgPerHit);
-      }
-    }
-  }
-}
-
-function findNearestEnemy(x, y, maxRange) {
-  let best = null;
-  let bestDist = maxRange;
-  for (let i = 0; i < battleState.enemies.length; i++) {
-    const e = battleState.enemies[i];
-    const d = Math.hypot(e.x - x, e.y - y);
-    if (d < bestDist) {
-      bestDist = d;
-      best = e;
-    }
-  }
-  return best;
-}
-
-function damageEnemy(e, dmg, color = '#ffffff') {
-  e.hp -= dmg;
-  e.hitFlash = 0.08;
-  battleState.floatTexts.push({
-    x: e.x + (Math.random() - 0.5) * 16,
-    y: e.y - e.radius,
-    text: Math.round(dmg),
-    color,
-    life: 0.45
-  });
-}
-
-function checkCrateHit(x, y, radius, dmg) {
-  for (let i = battleState.crates.length - 1; i >= 0; i--) {
-    const c = battleState.crates[i];
-    if (Math.hypot(c.x - x, c.y - y) < c.radius + radius) {
-      c.hp -= dmg;
-      if (c.hp <= 0) {
-        const r = Math.random();
-        let dropType = 'coin';
-        if (r < 0.30) dropType = 'meat';
-        else if (r < 0.48) dropType = 'magnet';
-        else if (r < 0.60) dropType = 'bomb';
-
-        battleState.gems.push({
-          x: c.x, y: c.y,
-          type: dropType,
-          val: dropType === 'coin' ? 28 : 0,
-          magnetized: false
-        });
-        battleState.crates.splice(i, 1);
-        sfx.play('hit');
-      }
-    }
-  }
-}
-
-function updateBattle(dt) {
-  if (battleState.paused || battleState.ended) return;
-
-  battleState.elapsed += dt;
-  if (battleState.screenShake > 0) battleState.screenShake = Math.max(0, battleState.screenShake - dt * 25);
-
-  const p = battleState.player;
-  const mods = getBattleModifiers();
-  if (p.invulnTimer > 0) p.invulnTimer -= dt;
-
-  // 整合三種輸入源：觸控虛擬搖桿 + 遊戲手把搖桿/十字鍵 + 電腦鍵盤 WASD/方向鍵
-  let mx = joystick.dx + gamepadMgr.moveX;
-  let my = joystick.dy + gamepadMgr.moveY;
-  if (keysDown['w'] || keysDown['arrowup']) my -= 1;
-  if (keysDown['s'] || keysDown['arrowdown']) my += 1;
-  if (keysDown['a'] || keysDown['arrowleft']) mx -= 1;
-  if (keysDown['d'] || keysDown['arrowright']) mx += 1;
-
-  const mLen = Math.hypot(mx, my);
-  if (mLen > 0) {
-    const norm = mLen > 1 ? (1 / mLen) : 1;
-    const vx = mx * norm;
-    const vy = my * norm;
-    p.x += vx * p.baseSpeed * mods.speedMult * dt;
-    p.y += vy * p.baseSpeed * mods.speedMult * dt;
-    p.facingX = vx / Math.hypot(vx, vy);
-    p.facingY = vy / Math.hypot(vx, vy);
-  }
-
-  updateWaveAndSpawns(dt);
-  updateWeapons(dt);
-
-  const halfW = canvas.width * 0.5;
-  const halfH = canvas.height * 0.5;
-
-  for (let i = battleState.projectiles.length - 1; i >= 0; i--) {
-    const proj = battleState.projectiles[i];
-    proj.life -= dt;
-    proj.x += proj.vx * dt;
-    proj.y += proj.vy * dt;
-
-    if (proj.isEnemy) {
-      if (Math.hypot(proj.x - p.x, proj.y - p.y) < proj.radius + p.radius) {
-        hurtPlayer(proj.dmg);
-        battleState.projectiles.splice(i, 1);
-        continue;
-      }
-      if (proj.life <= 0) battleState.projectiles.splice(i, 1);
-      continue;
-    }
-
-    if (proj.kind === 'soccer') {
-      if (proj.x < p.x - halfW + 12) { proj.x = p.x - halfW + 12; proj.vx = Math.abs(proj.vx); }
-      if (proj.x > p.x + halfW - 12) { proj.x = p.x + halfW - 12; proj.vx = -Math.abs(proj.vx); }
-      if (proj.y < p.y - halfH + 20) { proj.y = p.y - halfH + 20; proj.vy = Math.abs(proj.vy); }
-      if (proj.y > p.y + halfH - 12) { proj.y = p.y + halfH - 12; proj.vy = -Math.abs(proj.vy); }
-    }
-
-    let hitTriggered = false;
-    for (let j = 0; j < battleState.enemies.length; j++) {
-      const e = battleState.enemies[j];
-      if (Math.hypot(e.x - proj.x, e.y - proj.y) < e.radius + proj.radius) {
-        if (proj.kind === 'rocket') {
-          sfx.play('boom');
-          battleState.screenShake = proj.isEvo ? 8 : 4;
-          battleState.lightnings.push({ x: proj.x, y: proj.y, radius: proj.boomRadius, isEvo: true, life: 0.22 });
-          battleState.enemies.forEach(sub => {
-            if (Math.hypot(sub.x - proj.x, sub.y - proj.y) <= proj.boomRadius + sub.radius) {
-              damageEnemy(sub, proj.dmg, '#fb923c');
-            }
-          });
-          checkCrateHit(proj.x, proj.y, proj.boomRadius, proj.dmg);
-          hitTriggered = true;
-          break;
-        } else {
-          if (!proj._hitSet) proj._hitSet = new Set();
-          if (!proj._hitSet.has(e)) {
-            proj._hitSet.add(e);
-            damageEnemy(e, proj.dmg, proj.isEvo ? '#facc15' : '#ffffff');
-            proj.pierce -= 1;
-            if (proj.pierce <= 0) {
-              hitTriggered = true;
-              break;
-            }
-          }
-        }
-      }
-    }
-
-    checkCrateHit(proj.x, proj.y, proj.radius, proj.dmg);
-    if (hitTriggered || proj.life <= 0) battleState.projectiles.splice(i, 1);
-  }
-
-  for (let i = battleState.enemies.length - 1; i >= 0; i--) {
-    const e = battleState.enemies[i];
-    if (e.hitFlash > 0) e.hitFlash -= dt;
-    if (e._guardCd > 0) e._guardCd -= dt;
-
-    if (e.hp <= 0) {
-      battleState.kills += 1;
-      if (e.isBoss) {
-        handleBossDefeated(e);
-      } else {
-        const gemType = e.exp >= 3 ? 'yellow' : (e.exp >= 2 ? 'green' : 'blue');
-        const expVal = battleState.isChallenge ? e.exp * 4 : e.exp * 3;
-        battleState.gems.push({ x: e.x, y: e.y, type: gemType, val: expVal, magnetized: false });
-      }
-      battleState.enemies.splice(i, 1);
-      continue;
-    }
-
-    const ang = Math.atan2(p.y - e.y, p.x - e.x);
-
-    if (e.isBoss) {
-      if (e.charging) {
-        e.x += e.chargeVx * dt;
-        e.y += e.chargeVy * dt;
-        e.chargeTime -= dt;
-        if (e.chargeTime <= 0) e.charging = false;
-      } else {
-        e.x += Math.cos(ang) * e.speed * dt;
-        e.y += Math.sin(ang) * e.speed * dt;
-        e.skillTimer -= dt;
-        if (e.skillTimer <= 0) {
-          e.skillTimer = 4.2;
-          const cAng = Math.atan2(p.y - e.y, p.x - e.x);
-          battleState.bossWarnings.push({
-            x1: e.x, y1: e.y,
-            x2: e.x + Math.cos(cAng) * 280,
-            y2: e.y + Math.sin(cAng) * 280,
-            timer: 0.75, boss: e, ang: cAng
-          });
-        }
-      }
-    } else {
-      const distToPlayer = Math.hypot(p.x - e.x, p.y - e.y);
-      if (e.ranged && distToPlayer < 210) {
-        e.shootTimer -= dt;
-        if (e.shootTimer <= 0) {
-          e.shootTimer = 3.2;
-          battleState.projectiles.push({
-            isEnemy: true,
-            x: e.x, y: e.y,
-            vx: Math.cos(ang) * 165,
-            vy: Math.sin(ang) * 165,
-            radius: 7, dmg: 14, life: 2.5
-          });
-        }
-      } else {
-        e.x += Math.cos(ang) * e.speed * dt;
-        e.y += Math.sin(ang) * e.speed * dt;
-      }
-    }
-
-    if (Math.hypot(p.x - e.x, p.y - e.y) < p.radius + e.radius - 3) {
-      hurtPlayer(e.isBoss ? 28 : 12);
-    }
-  }
-
-  for (let i = battleState.bossWarnings.length - 1; i >= 0; i--) {
-    const w = battleState.bossWarnings[i];
-    w.timer -= dt;
-    if (w.timer <= 0) {
-      if (w.boss && w.boss.hp > 0) {
-        w.boss.charging = true;
-        w.boss.chargeVx = Math.cos(w.ang) * 340;
-        w.boss.chargeVy = Math.sin(w.ang) * 340;
-        w.boss.chargeTime = 0.7;
-      }
-      battleState.bossWarnings.splice(i, 1);
-    }
-  }
-
-  const pickupRange = 68 * mods.areaMult * mods.magnetMult;
-  for (let i = battleState.gems.length - 1; i >= 0; i--) {
-    const g = battleState.gems[i];
-    const dist = Math.hypot(p.x - g.x, p.y - g.y);
-    if (dist < pickupRange) g.magnetized = true;
-    if (g.magnetized) {
-      const ang = Math.atan2(p.y - g.y, p.x - g.x);
-      g.x += Math.cos(ang) * 450 * dt;
-      g.y += Math.sin(ang) * 450 * dt;
-    }
-    if (dist < p.radius + 12) {
-      applyPickup(g);
-      battleState.gems.splice(i, 1);
-    }
-  }
-
-  for (let i = battleState.slashes.length - 1; i >= 0; i--) {
-    battleState.slashes[i].life -= dt;
-    if (battleState.slashes[i].life <= 0) battleState.slashes.splice(i, 1);
-  }
-  for (let i = battleState.lightnings.length - 1; i >= 0; i--) {
-    battleState.lightnings[i].life -= dt;
-    if (battleState.lightnings[i].life <= 0) battleState.lightnings.splice(i, 1);
-  }
-  for (let i = battleState.floatTexts.length - 1; i >= 0; i--) {
-    const ft = battleState.floatTexts[i];
-    ft.y -= 28 * dt;
-    ft.life -= dt;
-    if (ft.life <= 0) battleState.floatTexts.splice(i, 1);
-  }
-
-  updateBattleHUD();
-}
-
-function hurtPlayer(rawDmg) {
-  const p = battleState.player;
-  if (p.invulnTimer > 0 || battleState.ended) return;
-  const mods = getBattleModifiers();
-  const finalDmg = Math.max(1, Math.round(rawDmg * mods.armorMult));
-  p.hp = Math.max(0, p.hp - finalDmg);
-  p.invulnTimer = 0.45;
-  battleState.screenShake = 6;
-  sfx.play('hit');
-
-  battleState.floatTexts.push({ x: p.x, y: p.y - 24, text: `-${finalDmg}`, color: '#ef4444', life: 0.55 });
-  if (p.hp <= 0) finishBattle(false);
-}
-
-function applyPickup(g) {
-  const p = battleState.player;
-  const mods = getBattleModifiers();
-
-  switch (g.type) {
-    case 'blue':
-    case 'green':
-    case 'yellow':
-      p.exp += g.val * mods.expMult;
-      sfx.play('gem');
-      if (p.exp >= p.nextExp) {
-        p.exp -= p.nextExp;
-        p.level += 1;
-        p.nextExp = Math.round(p.nextExp * 1.28 + 10);
-        triggerLevelUpModal();
-      }
-      break;
-    case 'coin':
-      battleState.coinsEarned += battleState.isChallenge ? g.val * 2 : g.val;
-      sfx.play('gem');
-      break;
-    case 'meat':
-      const heal = Math.round(p.maxHp * 0.35);
-      p.hp = Math.min(p.maxHp, p.hp + heal);
-      sfx.play('levelup');
-      battleState.floatTexts.push({ x: p.x, y: p.y - 25, text: `+${heal} HP`, color: '#4ade80', life: 0.7 });
-      break;
-    case 'magnet':
-      battleState.gems.forEach(item => {
-        if (['blue', 'green', 'yellow', 'coin'].includes(item.type)) item.magnetized = true;
-      });
-      sfx.play('levelup');
-      battleState.floatTexts.push({ x: p.x, y: p.y - 25, text: '🧲 全場吸附!', color: '#38bdf8', life: 0.8 });
-      break;
-    case 'bomb':
-      sfx.play('boom');
-      battleState.screenShake = 12;
-      battleState.enemies.forEach(e => {
-        if (!e.isBoss) e.hp = 0;
-        else damageEnemy(e, 480, '#ef4444');
-      });
-      battleState.floatTexts.push({ x: p.x, y: p.y - 25, text: '💣 全屏清場!', color: '#facc15', life: 0.8 });
-      break;
-  }
-}
-
-function handleBossDefeated(boss) {
-  battleState.activeBoss = null;
-  document.getElementById('hud-boss-container').classList.add('hidden');
-  sfx.play('chest');
-
-  if (boss.type === 'final') {
-    finishBattle(true);
-  } else {
-    openBossChestModal();
-  }
-}
-
-/**
- * ============================================================================
- * 8. 升級三選一 (含手把游標導航)、EVO 超武進化與頭目老虎機輪盤
- * ============================================================================
- */
-function generateSkillChoices() {
-  const day = getCurrentDay();
-  const candidates = [];
-
-  // 1. 檢查 EVO 超武進化條件
-  Object.entries(battleState.weapons).forEach(([wId, lv]) => {
-    const wInfo = WEAPON_DB[wId];
-    if (lv === 5 && battleState.passives[wInfo.passiveId] >= 1) {
-      candidates.push({
-        isEvo: true,
-        category: 'weapon',
-        id: wId,
-        name: wInfo.evoName,
-        icon: wInfo.evoIcon,
-        desc: wInfo.evoDesc,
-        nextLv: 6
-      });
-    }
-  });
-
-  // 2. 已有武器升級
-  Object.entries(battleState.weapons).forEach(([wId, lv]) => {
-    if (lv < 5) {
-      const wInfo = WEAPON_DB[wId];
-      candidates.push({
-        isEvo: false,
-        category: 'weapon',
-        id: wId,
-        name: wInfo.name,
-        icon: wInfo.icon,
-        desc: `${wInfo.desc} (威力強化)`,
-        nextLv: lv + 1,
-        passiveHint: PASSIVE_DB[wInfo.passiveId]
-      });
-    }
-  });
-
-  // 3. 尚未裝備的新武器 (最多 5 把武器)
-  if (Object.keys(battleState.weapons).length < 5) {
-    Object.values(WEAPON_DB).forEach(wInfo => {
-      if (day >= wInfo.unlockDay && !battleState.weapons[wInfo.id]) {
-        candidates.push({
-          isEvo: false,
-          category: 'weapon',
-          id: wInfo.id,
-          name: wInfo.name,
-          icon: wInfo.icon,
-          desc: wInfo.desc,
-          nextLv: 1,
-          passiveHint: PASSIVE_DB[wInfo.passiveId]
-        });
-      }
-    });
-  }
-
-  // 4. 被動補給 (最多 5 個被動)
-  Object.values(PASSIVE_DB).forEach(pInfo => {
-    if (day < pInfo.unlockDay) return;
-    const curLv = battleState.passives[pInfo.id] || 0;
-    if (curLv === 0 && Object.keys(battleState.passives).length >= 5) return;
-    if (curLv < 5) {
-      candidates.push({
-        isEvo: false,
-        category: 'passive',
-        id: pInfo.id,
-        name: pInfo.name,
-        icon: pInfo.icon,
-        desc: pInfo.desc,
-        nextLv: curLv + 1
-      });
-    }
-  });
-
-  if (candidates.length === 0) {
-    return [
-      { category: 'bonus', id: 'meat', name: '豪華大雞腿', icon: '🍗', desc: '立即恢復 40% 最大生命值' },
-      { category: 'bonus', id: 'gold', name: '戰地金條', icon: '🪙', desc: '立即獲得 +180 局內金幣' }
-    ];
-  }
-
-  const evos = candidates.filter(c => c.isEvo);
-  const normals = candidates.filter(c => !c.isEvo).sort(() => Math.random() - 0.5);
-  return [...evos, ...normals].slice(0, 3);
-}
-
-function applySkillChoice(choice) {
-  if (choice.category === 'weapon') battleState.weapons[choice.id] = choice.nextLv;
-  else if (choice.category === 'passive') battleState.passives[choice.id] = choice.nextLv;
-  else if (choice.category === 'bonus') {
-    if (choice.id === 'meat') {
-      battleState.player.hp = Math.min(battleState.player.maxHp, battleState.player.hp + battleState.player.maxHp * 0.4);
-    } else {
-      battleState.coinsEarned += 180;
-    }
-  }
-  updateBattleHUD();
-}
-
-function selectLevelUpChoice(choice) {
-  applySkillChoice(choice);
-  document.getElementById('modal-levelup').classList.add('hidden');
-  battleState.paused = false;
-  lastFrameTime = performance.now();
-}
-
-function highlightLevelUpCard() {
-  const container = document.getElementById('levelup-cards-container');
-  const cards = container.querySelectorAll('.levelup-choice-card');
-  cards.forEach((card, idx) => {
-    if (idx === levelupSelectedIndex) card.classList.add('gamepad-focus');
-    else card.classList.remove('gamepad-focus');
-  });
-}
-
-function triggerLevelUpModal() {
-  battleState.paused = true;
-  sfx.play('levelup');
-  levelupSelectedIndex = 0;
-  renderLevelUpCards();
-  document.getElementById('modal-levelup').classList.remove('hidden');
-}
-
-function renderLevelUpCards() {
-  const container = document.getElementById('levelup-cards-container');
-  container.innerHTML = '';
-  levelupCurrentChoices = generateSkillChoices();
-  levelupSelectedIndex = 0;
-
-  levelupCurrentChoices.forEach((ch, idx) => {
-    const card = document.createElement('button');
-    const starsHtml = ch.category === 'bonus'
-      ? '<span class="text-xs text-emerald-300 font-black">即時補給</span>'
-      : ch.isEvo
-        ? '<span class="bg-red-600 text-amber-300 text-[10px] font-black px-2 py-0.5 rounded border border-black">★ EVO 超武進化 ★</span>'
-        : `<span class="text-amber-300 text-xs font-black">${'★'.repeat(ch.nextLv)}${'☆'.repeat(5 - ch.nextLv)}</span>`;
-
-    const evoComboHtml = ch.passiveHint
-      ? `<div class="mt-1 text-[10px] text-cyan-300 font-bold">進化組合需求：${ch.passiveHint.icon} ${ch.passiveHint.name}</div>`
-      : '';
-
-    card.className = `levelup-choice-card cartoon-btn w-full p-3 text-left flex items-center gap-3 relative ${
-      ch.isEvo
-        ? 'evo-card bg-gradient-to-r from-red-800 via-amber-700 to-red-800 text-white'
-        : ch.category === 'weapon'
-          ? 'bg-slate-800 text-white'
-          : 'bg-emerald-900/90 text-white'
-    }`;
-
-    card.innerHTML = `
-      <span class="absolute -top-2 -left-1.5 bg-slate-950 text-amber-300 border border-amber-400 text-[10px] font-black px-1.5 rounded">${idx + 1}</span>
-      <div class="w-14 h-14 rounded-2xl bg-slate-950/85 border-2 border-black flex items-center justify-center text-3xl shrink-0">
-        ${ch.icon}
-      </div>
-      <div class="flex-1">
-        <div class="flex items-center justify-between">
-          <span class="text-base font-black">${ch.name}</span>
-          ${starsHtml}
-        </div>
-        <p class="text-xs text-slate-200 mt-0.5 leading-snug">${ch.desc}</p>
-        ${evoComboHtml}
-      </div>
-    `;
-
-    card.onclick = () => selectLevelUpChoice(ch);
-    container.appendChild(card);
-  });
-
-  highlightLevelUpCard();
-
-  const rerollBtn = document.getElementById('btn-reroll-skills');
-  rerollBtn.disabled = battleState.rerollUsed;
-  rerollBtn.textContent = battleState.rerollUsed ? '已使用刷新' : '🎲 刷新技能 (Y / R 鍵，每局限 1 次)';
-}
-
-function openBossChestModal() {
-  battleState.paused = true;
-  const modal = document.getElementById('modal-chest');
-  const iconEl = document.getElementById('chest-spin-icon');
-  const labelEl = document.getElementById('chest-spin-label');
-  const listEl = document.getElementById('chest-rewards-list');
-  const btn = document.getElementById('btn-chest-action');
-
-  listEl.classList.add('hidden');
-  listEl.innerHTML = '';
-  iconEl.textContent = '🎰';
-  labelEl.textContent = '頭目寶箱就緒！';
-  btn.textContent = '立即抽取強化！ (A / Enter)';
-  btn.disabled = false;
-
-  modal.classList.remove('hidden');
-
-  btn.onclick = () => {
-    btn.disabled = true;
-    const roll = Math.random();
-    const rewardCount = roll > 0.78 ? 5 : (roll > 0.32 ? 3 : 1);
-    const icons = ['🗡️', '⚔️', '🔫', '⚽', '⚡', '🚀', '🛡️', '📜'];
-    let ticks = 0;
-
-    const spinTimer = setInterval(() => {
-      iconEl.textContent = icons[ticks % icons.length];
-      labelEl.textContent = '幸運輪盤轉動中...';
-      sfx.play('gem');
-      ticks++;
-      if (ticks >= 14) {
-        clearInterval(spinTimer);
-        sfx.play('levelup');
-        iconEl.textContent = rewardCount === 5 ? '👑' : (rewardCount === 3 ? '🔥' : '✨');
-        labelEl.textContent = `大獎！連續獲得 ${rewardCount} 項強化！`;
-
-        listEl.classList.remove('hidden');
-        for (let k = 0; k < rewardCount; k++) {
-          const choices = generateSkillChoices();
-          const picked = choices[0];
-          applySkillChoice(picked);
-
-          const row = document.createElement('div');
-          row.className = 'bg-slate-800 border-2 border-black rounded-xl px-3 py-1.5 flex items-center justify-between text-xs font-black text-white';
-          row.innerHTML = `<span>${picked.icon} ${picked.name}</span><span class="text-amber-300">${picked.isEvo ? 'EVO進化!' : '強化成功!'}</span>`;
-          listEl.appendChild(row);
-        }
-
-        const bonusCoins = 140 * rewardCount;
-        battleState.coinsEarned += bonusCoins;
-        const coinRow = document.createElement('div');
-        coinRow.className = 'bg-amber-500/20 border-2 border-amber-400 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs font-black text-amber-300';
-        coinRow.innerHTML = `<span>🪙 頭目懸賞金幣</span><span>+${bonusCoins}</span>`;
-        listEl.appendChild(coinRow);
-
-        btn.disabled = false;
-        btn.textContent = '收下並繼續戰鬥 (A / Enter)';
-        btn.onclick = () => {
-          modal.classList.add('hidden');
-          battleState.paused = false;
-          lastFrameTime = performance.now();
-        };
-      }
-    }, 65);
-  };
-}
-
-function renderPauseCurrentBuild() {
-  const container = document.getElementById('pause-current-build');
-  if (!container || !battleState) return;
-  container.innerHTML = '';
-
-  Object.entries(battleState.weapons).forEach(([id, lv]) => {
-    const w = WEAPON_DB[id];
-    const isEvo = lv >= 6;
-    const tag = document.createElement('span');
-    tag.className = `px-2 py-0.5 rounded border border-black ${isEvo ? 'bg-red-600 text-amber-200' : 'bg-slate-800 text-white'}`;
-    tag.textContent = `${isEvo ? w.evoIcon + ' ' + w.evoName + ' (EVO)' : w.icon + ' ' + w.name + ' Lv.' + lv}`;
-    container.appendChild(tag);
-  });
-
-  Object.entries(battleState.passives).forEach(([id, lv]) => {
-    const p = PASSIVE_DB[id];
-    const tag = document.createElement('span');
-    tag.className = 'px-2 py-0.5 rounded border border-black bg-emerald-900 text-emerald-100';
-    tag.textContent = `${p.icon} ${p.name} Lv.${lv}`;
-    container.appendChild(tag);
-  });
-}
-
-function updateBattleHUD() {
-  const p = battleState.player;
-  const pct = Math.min(100, (p.exp / p.nextExp) * 100);
-  document.getElementById('hud-exp-bar').style.width = `${pct}%`;
-  document.getElementById('hud-level').textContent = p.level;
-  document.getElementById('hud-kills').textContent = battleState.kills;
-  document.getElementById('hud-coins').textContent = battleState.coinsEarned;
-
-  const mins = String(Math.floor(battleState.elapsed / 60)).padStart(2, '0');
-  const secs = String(Math.floor(battleState.elapsed % 60)).padStart(2, '0');
-  document.getElementById('hud-timer').textContent = `${mins}:${secs}`;
-
-  if (battleState.activeBoss && battleState.activeBoss.hp > 0) {
-    const b = battleState.activeBoss;
-    document.getElementById('hud-boss-container').classList.remove('hidden');
-    document.getElementById('hud-boss-name').textContent = `⚠️ ${b.name}`;
-    const bPct = Math.max(0, Math.ceil((b.hp / b.maxHp) * 100));
-    document.getElementById('hud-boss-hp-text').textContent = `${bPct}%`;
-    document.getElementById('hud-boss-hp-bar').style.width = `${bPct}%`;
-  }
-
-  const wContainer = document.getElementById('hud-active-weapons');
-  wContainer.innerHTML = '';
-  Object.entries(battleState.weapons).forEach(([id, lv]) => {
-    const w = WEAPON_DB[id];
-    const isEvo = lv >= 6;
-    const badge = document.createElement('div');
-    badge.className = `w-7 h-7 rounded-lg border border-black flex items-center justify-center text-xs relative ${
-      isEvo ? 'bg-red-600' : 'bg-slate-800'
-    }`;
-    badge.innerHTML = `${isEvo ? w.evoIcon : w.icon}<span class="absolute -bottom-1 right-0.5 text-[8px] font-black text-amber-300">${isEvo ? 'EVO' : lv}</span>`;
-    wContainer.appendChild(badge);
-  });
-
-  const pContainer = document.getElementById('hud-active-passives');
-  pContainer.innerHTML = '';
-  Object.entries(battleState.passives).forEach(([id, lv]) => {
-    const info = PASSIVE_DB[id];
-    const badge = document.createElement('div');
-    badge.className = 'w-7 h-7 rounded-lg bg-emerald-900 border border-black flex items-center justify-center text-xs relative';
-    badge.innerHTML = `${info.icon}<span class="absolute -bottom-1 right-0.5 text-[8px] font-black text-white">${lv}</span>`;
-    pContainer.appendChild(badge);
-  });
-}
-
-function finishBattle(isVictory) {
-  battleState.ended = true;
-
-  const survivedSec = Math.min(300, Math.floor(battleState.elapsed));
-  if (survivedSec > saveData.bestTimeSec) saveData.bestTimeSec = survivedSec;
-
-  const bonusGold = isVictory ? 600 : Math.floor(survivedSec * 1.4);
-  const totalGold = battleState.coinsEarned + bonusGold;
-  const gemsReward = isVictory ? (battleState.isChallenge ? 200 : 100) : (survivedSec >= 180 ? 25 : 0);
-
-  saveData.gold += totalGold;
-  saveData.gems += gemsReward;
-  if (isVictory && !battleState.isChallenge) {
-    if (!saveData.clearedChapters.includes(battleState.chapter.id)) {
-      saveData.clearedChapters.push(battleState.chapter.id);
-    }
-    saveData.blueprints += 3;
-  }
-  autoSaveNow();
-
-  document.getElementById('gameover-icon').textContent = isVictory ? '🏆' : '💀';
-  document.getElementById('gameover-title').textContent = isVictory ? '防線守衛成功！' : '特工力竭倒下';
-  document.getElementById('gameover-sub').textContent = isVictory
-    ? '成功生存 05:00 並擊潰最終領主！進度已自動保存'
-    : '升級基因天賦與合成高階裝備後再次挑戰吧！';
-
-  const m = String(Math.floor(survivedSec / 60)).padStart(2, '0');
-  const s = String(Math.floor(survivedSec % 60)).padStart(2, '0');
-  document.getElementById('res-time').textContent = `${m}:${s}`;
-  document.getElementById('res-kills').textContent = battleState.kills;
-  document.getElementById('res-gold').textContent = `+${totalGold}`;
-  document.getElementById('res-gems').textContent = `+${gemsReward}`;
-
-  document.getElementById('modal-gameover').classList.remove('hidden');
-}
-
-/**
- * ============================================================================
- * 9. Canvas 畫面繪製與統一主迴圈 (含背景手把持續輪詢)
- * ============================================================================
- */
-function renderBattle() {
-  const w = canvas.width;
-  const h = canvas.height;
-  const p = battleState.player;
-  const mods = getBattleModifiers();
-
-  ctx.save();
-  if (battleState.screenShake > 0) {
-    ctx.translate((Math.random() - 0.5) * battleState.screenShake, (Math.random() - 0.5) * battleState.screenShake);
-  }
-
-  const camX = p.x - w / 2;
-  const camY = p.y - h / 2;
-
-  ctx.fillStyle = battleState.chapter.bgColor;
-  ctx.fillRect(0, 0, w, h);
-
-  const tileSize = 64;
-  const startCol = Math.floor(camX / tileSize) * tileSize;
-  const startRow = Math.floor(camY / tileSize) * tileSize;
-
-  ctx.strokeStyle = battleState.chapter.gridColor;
-  ctx.lineWidth = 2;
-  for (let gx = startCol; gx < camX + w + tileSize; gx += tileSize) {
-    ctx.beginPath();
-    ctx.moveTo(gx - camX, 0);
-    ctx.lineTo(gx - camX, h);
-    ctx.stroke();
-  }
-  for (let gy = startRow; gy < camY + h + tileSize; gy += tileSize) {
-    ctx.beginPath();
-    ctx.moveTo(0, gy - camY);
-    ctx.lineTo(w, gy - camY);
-    ctx.stroke();
-  }
-
-  // Boss 衝鋒紅色預警線
-  battleState.bossWarnings.forEach(bw => {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(239, 68, 68, 0.78)';
-    ctx.lineWidth = 28;
-    ctx.setLineDash([12, 8]);
-    ctx.beginPath();
-    ctx.moveTo(bw.x1 - camX, bw.y1 - camY);
-    ctx.lineTo(bw.x2 - camX, bw.y2 - camY);
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  // 木箱
-  battleState.crates.forEach(c => {
-    const sx = c.x - camX;
-    const sy = c.y - camY;
-    ctx.fillStyle = '#b45309';
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 2.5;
-    ctx.fillRect(sx - 13, sy - 13, 26, 26);
-    ctx.strokeRect(sx - 13, sy - 13, 26, 26);
-    ctx.beginPath();
-    ctx.moveTo(sx - 13, sy - 13);
-    ctx.lineTo(sx + 13, sy + 13);
-    ctx.stroke();
-  });
-
-  // 寶石與道具
-  battleState.gems.forEach(g => {
-    const sx = g.x - camX;
-    const sy = g.y - camY;
-    if (['blue', 'green', 'yellow'].includes(g.type)) {
-      ctx.fillStyle = g.type === 'yellow' ? '#facc15' : (g.type === 'green' ? '#4ade80' : '#38bdf8');
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - 7);
-      ctx.lineTo(sx + 5, sy);
-      ctx.lineTo(sx, sy + 7);
-      ctx.lineTo(sx - 5, sy);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.font = '18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const iconMap = { coin: '🪙', meat: '🍗', magnet: '🧲', bomb: '💣' };
-      ctx.fillText(iconMap[g.type] || '✨', sx, sy);
-    }
-  });
-
-  // 怪物群
-  battleState.enemies.forEach(e => {
-    const sx = e.x - camX;
-    const sy = e.y - camY;
-    if (sx < -60 || sx > w + 60 || sy < -60 || sy > h + 60) return;
-
-    ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = e.isBoss ? 3.5 : 2;
-    ctx.beginPath();
-    ctx.arc(sx, sy, e.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.font = `${Math.round(e.radius * 1.35)}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(e.icon, sx, sy);
-  });
-
-  // 太刀劍氣弧光
-  battleState.slashes.forEach(sl => {
-    const sx = sl.x - camX;
-    const sy = sl.y - camY;
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.rotate(sl.angle);
-    ctx.strokeStyle = sl.isEvo ? '#fb7185' : '#38bdf8';
-    ctx.lineWidth = sl.isEvo ? 12 : 8;
-    ctx.beginPath();
-    ctx.arc(0, 0, sl.radius * 0.7, -0.9, 0.9);
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  // 守衛者旋轉刀輪
-  if (battleState.weapons.guardian && battleState.guardianActiveTimer > 0) {
-    const lv = battleState.weapons.guardian;
-    const isEvo = lv >= 6;
-    const count = isEvo ? 6 : Math.min(5, 1 + lv);
-    const orbitR = 76 * mods.areaMult;
-    const bladeR = (isEvo ? 16 : 12) * mods.areaMult;
-
-    for (let i = 0; i < count; i++) {
-      const ang = battleState.guardianAngle + (Math.PI * 2 / count) * i;
-      const bx = (p.x + Math.cos(ang) * orbitR) - camX;
-      const by = (p.y + Math.sin(ang) * orbitR) - camY;
-
-      ctx.fillStyle = isEvo ? '#f97316' : '#38bdf8';
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(bx, by, bladeR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-  }
-
-  // 投射物
-  battleState.projectiles.forEach(proj => {
-    const sx = proj.x - camX;
-    const sy = proj.y - camY;
-
-    if (proj.isEnemy) {
-      ctx.fillStyle = '#c084fc';
-      ctx.beginPath();
-      ctx.arc(sx, sy, proj.radius, 0, Math.PI * 2);
-      ctx.fill();
-      return;
-    }
-
-    ctx.save();
-    ctx.translate(sx, sy);
-    if (proj.kind === 'kunai') {
-      ctx.rotate(proj.angle);
-      ctx.fillStyle = proj.isEvo ? '#facc15' : '#e2e8f0';
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(12, 0);
-      ctx.lineTo(-8, -5);
-      ctx.lineTo(-4, 0);
-      ctx.lineTo(-8, 5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (proj.kind === 'bullet') {
-      ctx.fillStyle = proj.isEvo ? '#fb923c' : '#fde047';
-      ctx.beginPath();
-      ctx.arc(0, 0, proj.radius, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (proj.kind === 'soccer') {
-      ctx.fillStyle = proj.isEvo ? '#a855f7' : '#ffffff';
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, proj.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (proj.kind === 'rocket') {
-      ctx.rotate(proj.angle);
-      ctx.fillStyle = proj.isEvo ? '#ef4444' : '#fb923c';
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 2;
-      ctx.fillRect(-12, -6, 24, 12);
-      ctx.strokeRect(-12, -6, 24, 12);
-    }
-    ctx.restore();
-  });
-
-  // 閃電與爆炸光圈
-  battleState.lightnings.forEach(lt => {
-    const sx = lt.x - camX;
-    const sy = lt.y - camY;
-    ctx.strokeStyle = lt.isEvo ? '#fde047' : '#38bdf8';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(sx, sy, lt.radius, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(sx - 12, sy - 140);
-    ctx.lineTo(sx + 8, sy - 70);
-    ctx.lineTo(sx - 6, sy - 30);
-    ctx.lineTo(sx, sy);
-    ctx.stroke();
-  });
-
-  // 特工主角與腳下血條
-  const px = w / 2;
-  const py = h / 2;
-
-  ctx.fillStyle = p.invulnTimer > 0 ? '#fca5a5' : '#38bdf8';
-  ctx.strokeStyle = '#090d16';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(px, py, p.radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.font = '22px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('🥷', px, py);
-
-  const hpW = 42;
-  const hpH = 6;
-  const hpRatio = Math.max(0, p.hp / p.maxHp);
-  ctx.fillStyle = '#090d16';
-  ctx.fillRect(px - hpW / 2 - 1, py + 21, hpW + 2, hpH + 2);
-  ctx.fillStyle = hpRatio > 0.35 ? '#22c55e' : '#ef4444';
-  ctx.fillRect(px - hpW / 2, py + 22, hpW * hpRatio, hpH);
-
-  // 浮動傷害數字
-  battleState.floatTexts.forEach(ft => {
-    ctx.font = '900 13px "Noto Sans TC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 3;
-    ctx.strokeText(ft.text, ft.x - camX, ft.y - camY);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x - camX, ft.y - camY);
-  });
-
-  // 虛擬搖桿視覺提示
-  if (joystick.active) {
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-    ctx.fillStyle = 'rgba(9, 13, 22, 0.25)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(joystick.originX, joystick.originY, joystick.maxRadius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.85)';
-    ctx.beginPath();
-    ctx.arc(joystick.currX, joystick.currY, 20, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
-function gameLoop(timestamp) {
-  const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
-  lastFrameTime = timestamp;
-
-  pollGamepad(dt);
-
-  if (battleState && !battleState.ended) {
-    updateBattle(dt);
-    renderBattle();
-  }
-
-  animFrameId = requestAnimationFrame(gameLoop);
-}
-
-/**
- * ============================================================================
- * 10. 事件綁定與初始化啟動
- * ============================================================================
- */
-window.addEventListener('DOMContentLoaded', () => {
-  setupIOSWebAppAssets();
-  sfx.muted = !!saveData.muted;
-  recoverFromIndexedDBIfNeeded();
-
-  // 啟動全域主迴圈 (確保在大廳也能隨時偵測手把切換分頁與按 A 開戰)
-  lastFrameTime = performance.now();
-  animFrameId = requestAnimationFrame(gameLoop);
-
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      sfx.init();
-      switchTab(btn.dataset.tab);
-    });
-  });
-
-  document.getElementById('btn-open-settings').addEventListener('click', () => {
-    updateAutoSaveIndicator();
-    updateGamepadBadge();
-    document.getElementById('modal-settings').classList.remove('hidden');
-  });
-
-  document.getElementById('btn-controller-guide-banner').addEventListener('click', () => {
-    updateAutoSaveIndicator();
-    updateGamepadBadge();
-    document.getElementById('modal-settings').classList.remove('hidden');
-  });
-
-  document.getElementById('btn-export-save').addEventListener('click', () => {
-    autoSaveNow();
-    const code = encodeSaveToBase64(saveData);
-    const input = document.getElementById('input-import-save');
-    input.value = code;
-    input.select();
-    try {
-      document.execCommand('copy');
-      showToast('📋 存檔碼已複製到剪貼簿！可貼上備份或轉移');
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => db.close();
     } catch (e) {
-      showToast('已產生存檔碼，請手動全選複製輸入框內容');
+      db.close();
     }
-  });
+  }).catch(() => {});
+}
 
-  document.getElementById('btn-import-save').addEventListener('click', () => {
-    const rawCode = document.getElementById('input-import-save').value;
-    if (!rawCode || !rawCode.trim()) {
-      showToast('請先貼上存檔碼！');
-      return;
-    }
-    try {
-      const restored = decodeBase64ToSave(rawCode);
-      if (!restored || typeof restored.gold !== 'number') throw new Error('Invalid');
-      saveData = { ...getDefaultSave(), ...restored };
-      sfx.muted = !!saveData.muted;
-      autoSaveNow();
-      refreshLobbyUI();
-      closeSettingsModal();
-      showToast('✅ 存檔碼匯入成功！所有進度已還原');
-    } catch (e) {
-      showToast('❌ 存檔碼格式錯誤或已損毀');
-    }
-  });
-
-  function advanceSimulatedDay() {
-    sfx.init();
-    const cur = getCurrentDay();
-    if (cur >= 5) {
-      showToast('🎉 已達第 5 天，所有系統皆已解鎖！');
-      return;
-    }
-    saveData.simulatedBonusDays = (saveData.simulatedBonusDays || 0) + 1;
-    autoSaveNow();
-    const nextDay = getCurrentDay();
-    sfx.play('levelup');
-    refreshLobbyUI();
-    showToast(`⏩ 已推進至第 ${nextDay} 天：${DAY_SCHEDULE_INFO[nextDay]}`);
-  }
-
-  document.getElementById('btn-quick-next-day').addEventListener('click', advanceSimulatedDay);
-  document.getElementById('btn-settings-next-day').addEventListener('click', advanceSimulatedDay);
-
-  document.getElementById('btn-settings-reset').addEventListener('click', () => {
-    saveData = getDefaultSave();
-    autoSaveNow();
-    closeSettingsModal();
-    switchTab('battle');
-    showToast('🔄 已重置所有存檔回第 1 天初始狀態');
-  });
-
-  document.getElementById('btn-settings-sound').addEventListener('click', () => {
-    sfx.muted = !sfx.muted;
-    autoSaveNow();
-    refreshLobbyUI();
-  });
-
-  document.getElementById('btn-pause-sound').addEventListener('click', (e) => {
-    sfx.muted = !sfx.muted;
-    e.currentTarget.textContent = sfx.muted ? '🔇 音效關' : '🔊 音效開';
-    autoSaveNow();
-  });
-
-  // 章節前後切換 (第 5 天解鎖第 2、3 章)
-  document.getElementById('btn-prev-chapter').addEventListener('click', () => {
-    if (getCurrentDay() < 5) {
-      showToast('🔒 第 2、3 章將於第 5 天解鎖！(可按上方模擬隔天)');
-      return;
-    }
-    saveData.selectedChapter = saveData.selectedChapter > 1 ? saveData.selectedChapter - 1 : CHAPTERS.length;
-    autoSaveNow();
-    refreshLobbyUI();
-  });
-  document.getElementById('btn-next-chapter').addEventListener('click', () => {
-    if (getCurrentDay() < 5) {
-      showToast('🔒 第 2、3 章將於第 5 天解鎖！(可按上方模擬隔天)');
-      return;
-    }
-    saveData.selectedChapter = saveData.selectedChapter < CHAPTERS.length ? saveData.selectedChapter + 1 : 1;
-    autoSaveNow();
-    refreshLobbyUI();
-  });
-
-  document.getElementById('btn-auto-fuse').addEventListener('click', autoFuseInventory);
-
-  document.getElementById('btn-free-gems').addEventListener('click', () => {
-    const todayStr = new Date().toDateString();
-    if (saveData.lastFreeClaimDate === todayStr) {
-      showToast('今日免費補給已領取過囉！');
-      return;
-    }
-    saveData.gems += 120;
-    saveData.gold += 1000;
-    saveData.lastFreeClaimDate = todayStr;
-    sfx.play('chest');
-    autoSaveNow();
-    refreshLobbyUI();
-    showToast('🎁 領取成功：💎 120 + 🪙 1,000！');
-  });
-  document.getElementById('btn-free-gold').addEventListener('click', () => {
-    document.getElementById('btn-free-gems').click();
-  });
-
-  document.getElementById('btn-claim-patrol').addEventListener('click', () => {
-    if (getCurrentDay() < 4) return;
-    const elapsedMins = Math.min(16 * 60, Math.max(1, Math.floor((Date.now() - saveData.lastPatrolClaimTime) / 60000)));
-    const rewardGold = elapsedMins * 20 + 200;
-    const rewardBp = Math.max(1, Math.floor(elapsedMins / 30) + 1);
-    const bonusEquip = createRandomEquipment(Math.random() > 0.7 ? 'green' : 'white');
-
-    saveData.gold += rewardGold;
-    saveData.blueprints += rewardBp;
-    saveData.inventory.push(bonusEquip);
-    saveData.lastPatrolClaimTime = Date.now();
-    sfx.play('chest');
-    autoSaveNow();
-    refreshLobbyUI();
-    showToast(`⏱️ 領取巡邏：🪙${rewardGold} + 📜${rewardBp} + 【${bonusEquip.name}】！`);
-  });
-
-  document.getElementById('btn-start-battle').addEventListener('click', () => {
-    sfx.init();
-    startBattle(false);
-  });
-  document.getElementById('btn-start-challenge').addEventListener('click', () => {
-    sfx.init();
-    startBattle(true);
-  });
-
-  document.getElementById('btn-reroll-skills').addEventListener('click', () => {
-    if (battleState.rerollUsed) return;
-    battleState.rerollUsed = true;
-    sfx.play('gem');
-    renderLevelUpCards();
-  });
-
-  document.getElementById('btn-pause-game').addEventListener('click', () => {
-    if (!battleState || battleState.ended) return;
-    battleState.paused = true;
-    renderPauseCurrentBuild();
-    document.getElementById('btn-pause-sound').textContent = sfx.muted ? '🔇 音效關' : '🔊 音效開';
-    document.getElementById('modal-pause').classList.remove('hidden');
-  });
-
-  document.getElementById('btn-resume-battle').addEventListener('click', () => {
-    document.getElementById('modal-pause').classList.add('hidden');
-    battleState.paused = false;
-    lastFrameTime = performance.now();
-  });
-
-  document.getElementById('btn-quit-battle').addEventListener('click', () => {
-    document.getElementById('modal-pause').classList.add('hidden');
-    finishBattle(false);
-  });
-
-  document.getElementById('btn-back-lobby').addEventListener('click', () => {
-    document.getElementById('modal-gameover').classList.add('hidden');
-    document.getElementById('hud-boss-container').classList.add('hidden');
-    document.getElementById('battle-view').classList.add('hidden');
-    document.getElementById('lobby-view').classList.remove('hidden');
-    battleState = null;
-    refreshLobbyUI();
-  });
-
-  switchTab('battle');
-});
-</script>
-</body>
-</html>
+function saveNow() {
+// ... existing code ... -->
